@@ -46,6 +46,9 @@ BM.config = {
   // «شاركنا الربح» sign-up page (affiliate-apply.html): the public edge function that stores applications (0114).
   affiliateApplyUrl: 'https://zlmxdgavlbvsznsueemi.supabase.co/functions/v1/affiliate-apply',
 
+  // Coach sign-up page (coaches-apply.html): the public edge function that stores coach sign-ups (0115).
+  coachApplyUrl: 'https://zlmxdgavlbvsznsueemi.supabase.co/functions/v1/coach-apply',
+
   // Customer service on WhatsApp (the same number the app uses for «شاركنا الربح» and the coaches' feedback).
   whatsapp: '966507047815',
 

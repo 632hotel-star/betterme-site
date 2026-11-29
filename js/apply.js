@@ -1,7 +1,8 @@
 /*
- * «شاركنا الربح» sign-up (affiliate-apply.html, owner 2026-11-29): the owner's questions one at a time, then a review and
- * the send. Answers go to the edge function affiliate-apply (0114), which stores them for the admin app's
- * «طلبات التسويق بالعمولة». Smart bits: a pasted profile link picks its platform and handle, follower counts are read
+ * The sign-up pages, one question at a time, then a review and the send (owner 2026-11-29):
+ *   affiliate-apply.html (data-kind="affiliate") → edge function affiliate-apply (0114) → admin «طلبات التسويق بالعمولة»;
+ *   coaches-apply.html (data-kind="coach") → edge function coach-apply (0115) → the admin app's coach sign-ups.
+ * The questions are the page's .ap-step sections in order; this file knows each step by its data-step name. Smart bits: a pasted profile link picks its platform and handle, follower counts are read
  * the way people write them (12k, 12.5 ألف, ١٢٠٠٠, 1.2m), YouTube channels get their official subscriber count,
  * the BetterMe username is checked live, Saudi numbers are written in full (+966…), the browser keeps the draft on
  * this device until it is sent, the phone's back button goes to the previous question.
@@ -12,9 +13,10 @@
   if (!form) return;
   var cfg = window.BM.config, root = document.documentElement;
 
-  var STEPS = ['intro', 'name', 'accounts', 'content', 'audience', 'plan', 'mawthooq', 'whatsapp', 'username', 'review', 'done'];
-  var QUESTIONS = 8; // name … username
-  var DRAFT = 'bm-affiliate-apply-v1';
+  var KIND = form.getAttribute('data-kind') === 'coach' ? 'coach' : 'affiliate';
+  var STEPS = Array.prototype.map.call(document.querySelectorAll('.ap-step'), function (s) { return s.getAttribute('data-step'); });
+  var QUESTIONS = STEPS.length - 3; // everything between the welcome and the review
+  var DRAFT = 'bm-' + KIND + '-apply-v1';
   var MAX_ACCOUNTS = 8;
 
   var T = {
@@ -27,7 +29,11 @@
       accLink: 'حط رابط الحساب كامل، يبدأ بـ https://', accFollowers: 'اكتب عدد المتابعين تقريبًا، مثل 12 ألف أو 12k.',
       accDup: 'أضفت هذا الحساب من قبل.', accMax: 'يكفي 8 حسابات.',
       pick: 'اختر وحدة على الأقل، أو اكتب بكلماتك.', mawPick: 'اختر نعم أو لا.',
-      waBad: 'اكتب رقم واتساب صحيح، مثل 0501234567.', waBadSa: 'رقم الجوال السعودي يبدأ بـ 05 وفيه 10 أرقام.',
+      waBad: 'اكتب رقم صحيح، مثل 0501234567.',
+      traineesBad: 'اكتب عدد متدربينك الحاليين، ولو صفر.', modePick: 'اختر وحدة.', packagePick: 'اختر الباقة اللي تناسبك.',
+      perMonth: 'ريال شهريًا', fits: 'تناسب عدد متدربينك', multiCoach: 'يتشارك فيها أكثر من مدرب',
+      trainees: '{n} متدرب', noAccounts: 'ما عندي حسابات أشاركها', none: 'ما فيه',
+      modes: { online: 'أونلاين', in_person: 'حضوري', both: 'أونلاين وحضوري' }, waBadSa: 'رقم الجوال السعودي يبدأ بـ 05 وفيه 10 أرقام.',
       userBad: 'اليوزر من 3 إلى 20: أحرف إنجليزية وأرقام و _ و . فقط.', userMissing: 'اكتب يوزرك، أو اختر «ما عندي حساب في التطبيق للحين».',
       detected: 'عرفناه: حساب {p}',
       fHint: 'يعني {n} متابع تقريبًا',
@@ -54,7 +60,11 @@
       accLink: 'Paste the full profile link, starting with https://', accFollowers: 'Write the rough follower count, like 12k or 12000.',
       accDup: 'You already added this account.', accMax: 'Eight accounts is enough.',
       pick: 'Pick at least one, or write it in your own words.', mawPick: 'Pick yes or no.',
-      waBad: 'Write a valid WhatsApp number with its country code, like +966501234567.', waBadSa: 'Saudi mobile numbers start with 05 and have 10 digits.',
+      waBad: 'Write a valid number with its country code, like +966501234567.',
+      traineesBad: 'Write how many trainees you have now, even zero.', modePick: 'Pick one.', packagePick: 'Pick the package that suits you.',
+      upTo: 'Up to {n} trainees', perMonth: 'SAR a month', fits: 'Fits your trainees', multiCoach: 'Shared by several coaches',
+      trainees: '{n} trainees', noAccounts: 'No accounts to share', none: 'None',
+      modes: { online: 'Online', in_person: 'In person', both: 'Online and in person' }, waBadSa: 'Saudi mobile numbers start with 05 and have 10 digits.',
       userBad: '3 to 20 characters: English letters, numbers, _ and . only.', userMissing: 'Write your username, or pick “I don’t have an account yet”.',
       detected: 'Spotted: a {p} account',
       fHint: 'That’s about {n} followers',
@@ -174,7 +184,7 @@
 
   // ---------- the server ----------
   function apiUrl() {
-    var url = cfg.affiliateApplyUrl;
+    var url = KIND === 'coach' ? cfg.coachApplyUrl : cfg.affiliateApplyUrl;
     // Local preview only: ?api=http://localhost:…/ points the page at a stand-in.
     if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
       try {
@@ -196,7 +206,9 @@
   function fresh() {
     return {
       step: 'intro', full_name: '', accounts: [], content_tags: [], content_note: '', audience_tags: [], audience_note: '',
-      plan_tags: [], plan_note: '', mawthooq: null, mawthooq_number: '', whatsapp: '', app_username: '', no_account: false
+      plan_tags: [], plan_note: '', mawthooq: null, mawthooq_number: '', whatsapp: '', app_username: '', no_account: false,
+      // coaches
+      trainees_count: '', mode: null, follow_tags: [], follow_note: '', package: null, referral: '', no_accounts: false
     };
   }
   function load() {
@@ -243,6 +255,7 @@
     back.hidden = name === 'intro' || name === 'done';
     if (name === 'accounts') paintAccounts();
     if (name === 'review') paintReview();
+    if (name === 'package') paintPackages();
     root.classList.toggle('ap-at-start', name === 'intro');
     window.scrollTo(0, 0);
     if (opts.focus !== false) {
@@ -290,8 +303,11 @@
       case 'name': return state.full_name.trim().length >= 2 ? null : t('nameShort');
       case 'accounts':
         if (editorOpen() && ($('#ap-handle').value.trim() || $('#ap-followers').value.trim())) return t('accEditing');
-        return state.accounts.length ? null : t('accNone');
-      case 'content': case 'audience': case 'plan':
+        return state.accounts.length || (KIND === 'coach' && state.no_accounts) ? null : t('accNone');
+      case 'trainees': return /^\d{1,6}$/.test(latinDigits(state.trainees_count).trim()) ? null : t('traineesBad');
+      case 'mode': return state.mode ? null : t('modePick');
+      case 'package': return state.package ? null : t('packagePick');
+      case 'content': case 'audience': case 'plan': case 'follow':
         return state[name + '_tags'].length || state[name + '_note'].trim() ? null : t('pick');
       case 'mawthooq': return state.mawthooq ? null : t('mawPick');
       case 'whatsapp': {
@@ -379,20 +395,22 @@
     if (!editorPlatform && !raw) { err.textContent = t('accPlatform'); return; }
     var r = readHandle(raw, editorPlatform);
     if (r.error) { err.textContent = t(r.error); return; }
-    var followers = parseCount($('#ap-followers').value);
-    if (followers === null) { err.textContent = t('accFollowers'); $('#ap-followers').focus(); return; }
+    var fRaw = $('#ap-followers').value.trim();
+    var followers = parseCount(fRaw);
+    if (followers === null && !(KIND === 'coach' && !fRaw)) { err.textContent = t('accFollowers'); $('#ap-followers').focus(); return; }
     var a = { platform: r.platform, followers: followers };
     if (r.platform === 'other') a.url = r.url; else a.handle = r.handle;
     var dup = state.accounts.some(function (b, i) { return i !== editing && b.platform === a.platform && accountLabel(b) === accountLabel(a); });
     if (dup) { err.textContent = t('accDup'); return; }
     if (editing < 0 && state.accounts.length >= MAX_ACCOUNTS) { err.textContent = t('accMax'); return; }
     if (editing >= 0) state.accounts[editing] = a; else state.accounts.push(a);
+    state.no_accounts = false;
     var index = editing >= 0 ? editing : state.accounts.length - 1;
     save();
     closeEditor();
     paintAccounts();
     $('#ap-accs-err').textContent = '';
-    if (a.platform === 'youtube') checkYoutube(index);
+    if (a.platform === 'youtube' && KIND === 'affiliate') checkYoutube(index);
   }
 
   // YouTube's own count (the function asks the official API; nothing shows when it can't).
@@ -442,7 +460,8 @@
       link.title = t('open');
       body.append(link);
       var meta = el('span', 'ap-acc-meta');
-      meta.append(el('span', null, T[lang()].p[a.platform] + ' · ' + t(a.platform === 'youtube' ? 'subscribers' : 'followers', { n: compact(a.followers) })));
+      meta.append(el('span', null, T[lang()].p[a.platform] + (a.followers == null ? ''
+        : ' · ' + t(a.platform === 'youtube' ? 'subscribers' : 'followers', { n: compact(a.followers) }))));
       if (a.check) {
         var c = el('span', 'ap-acc-check is-' + a.check, a.check === 'checking' ? t('ytChecking') : a.check === 'found'
           ? t('ytFound', { n: compact(a.checked) }) : a.check === 'hidden' ? t('ytHidden') : t('ytMissing'));
@@ -470,9 +489,10 @@
       li.append(ico, body, tools);
       list.append(li);
     });
-    var total = state.accounts.reduce(function (s, a) { return s + (a.followers || 0); }, 0);
+    var counted = state.accounts.filter(function (a) { return a.followers != null; });
+    var total = counted.reduce(function (s, a) { return s + a.followers; }, 0);
     var tot = $('#ap-total');
-    tot.hidden = state.accounts.length < 2;
+    tot.hidden = counted.length < 2;
     tot.textContent = t('total', { n: compact(total) });
     if (!state.accounts.length && !editorOpen()) openEditor(-1);
     $('#ap-add').hidden = editorOpen() || state.accounts.length >= MAX_ACCOUNTS;
@@ -496,8 +516,8 @@
     ta.addEventListener('input', function () { state[ta.name] = ta.value; save(); });
   });
 
-  // ---------- Mawthooq ----------
-  $$('.ap-choice').forEach(function (b) {
+  // ---------- Mawthooq (affiliates) ----------
+  $$('.ap-choice[data-maw]').forEach(function (b) {
     b.addEventListener('click', function () {
       state.mawthooq = b.getAttribute('data-maw');
       paintMawthooq();
@@ -508,10 +528,100 @@
     });
   });
   function paintMawthooq() {
-    $$('.ap-choice').forEach(function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-maw') === state.mawthooq)); });
-    $('#ap-maw-more').hidden = state.mawthooq !== 'yes';
+    $$('.ap-choice[data-maw]').forEach(function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-maw') === state.mawthooq)); });
+    var more = $('#ap-maw-more');
+    if (more) more.hidden = state.mawthooq !== 'yes';
   }
-  $('#ap-maw-num').addEventListener('input', function (e) { state.mawthooq_number = e.target.value; save(); });
+  var mawNum = $('#ap-maw-num');
+  if (mawNum) mawNum.addEventListener('input', function (e) { state.mawthooq_number = e.target.value; save(); });
+
+  // ---------- coaches: trainees, online / in person, the package, who sent them ----------
+  // Arabic counts its noun: 3–10 plural, 11–99 singular accusative, hundreds singular.
+  function traineesText(n) {
+    if (lang() !== 'ar') return t('trainees', { n: n.toLocaleString('en-US') });
+    if (n === 1) return 'متدرب واحد';
+    if (n === 2) return 'متدربان';
+    var r = n % 100;
+    return n.toLocaleString('en-US') + ' ' + ((r >= 3 && r <= 10) ? 'متدربين' : (r >= 11 && r <= 99) ? 'متدربًا' : 'متدرب');
+  }
+  function upTo(n) { return lang() === 'ar' ? 'حتى ' + traineesText(n) : t('upTo', { n: n }); }
+  var traineesInput = $('#ap-trainees');
+  if (traineesInput) traineesInput.addEventListener('input', function (e) {
+    state.trainees_count = e.target.value;
+    var n = parseInt(latinDigits(e.target.value), 10), hint = $('#ap-trainees-hint');
+    if (hint) hint.textContent = isNaN(n) ? '' : traineesText(n);
+    save();
+  });
+  $$('.ap-choice[data-mode]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.mode = b.getAttribute('data-mode');
+      paintMode();
+      clearErr('mode');
+      save();
+      setTimeout(function () { if (current === 'mode' && state.mode) next(); }, 320);
+    });
+  });
+  function paintMode() {
+    $$('.ap-choice[data-mode]').forEach(function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-mode') === state.mode)); });
+  }
+  var refInput = $('#ap-ref');
+  if (refInput) refInput.addEventListener('input', function (e) { state.referral = e.target.value; save(); });
+  var noAccs = $('#ap-noaccs');
+  if (noAccs) noAccs.addEventListener('click', function () {
+    state.no_accounts = true;
+    if (!state.accounts.length) closeEditor();
+    save();
+    next();
+  });
+
+  // The packages as the server has them; the list here (live prices on 2026-11-29) shows until it answers.
+  var PLANS = [
+    { code: 'starter', seats: 5, price_sar: 149, multi_coach: false }, { code: 'pro', seats: 10, price_sar: 249, multi_coach: false },
+    { code: 'elite', seats: 20, price_sar: 449, multi_coach: false }, { code: 'master', seats: 40, price_sar: 1299, multi_coach: false },
+    { code: 'academy', seats: 100, price_sar: 3499, multi_coach: true }
+  ];
+  var PLAN_NAMES = { starter: 'Starter', pro: 'Pro', elite: 'Elite', master: 'Master', academy: 'Academy' };
+  function planOf(code) { return PLANS.filter(function (p) { return p.code === code; })[0] || null; }
+  function planName(p) { return PLAN_NAMES[p.code] || p.code; }
+  // The smallest package that holds the trainees they have now.
+  function fitting() {
+    var n = parseInt(latinDigits(state.trainees_count), 10);
+    if (isNaN(n)) return null;
+    var p = PLANS.filter(function (x) { return x.seats >= n; })[0];
+    return (p || PLANS[PLANS.length - 1]).code;
+  }
+  function price(v) { return Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+  function paintPackages() {
+    var box = $('#ap-packages');
+    if (!box) return;
+    box.textContent = '';
+    var fit = fitting();
+    PLANS.forEach(function (p) {
+      var b = el('button', 'ap-pack' + (fit === p.code ? ' is-fit' : ''));
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', String(state.package === p.code));
+      var top = el('span', 'ap-pack-top');
+      top.append(el('span', 'ap-pack-name latin', planName(p)));
+      if (fit === p.code) top.append(el('span', 'ap-pack-fit', t('fits')));
+      var seats = el('span', 'ap-pack-seats', upTo(p.seats));
+      var cost = el('span', 'ap-pack-price');
+      cost.append(ltr(price(p.price_sar)), ' ' + t('perMonth'));
+      b.append(top, seats, cost);
+      if (p.multi_coach) b.append(el('span', 'ap-pack-note', t('multiCoach')));
+      b.addEventListener('click', function () { state.package = p.code; save(); clearErr('package'); paintPackages(); });
+      box.append(b);
+    });
+  }
+  if ($('#ap-packages')) {
+    paintPackages();
+    api({ action: 'plans' }).then(function (j) {
+      if (!(j && j.ok && Array.isArray(j.data) && j.data.length)) return;
+      PLANS = j.data.filter(function (p) { return p && p.code && p.seats > 0; })
+        .map(function (p) { return { code: String(p.code), seats: Number(p.seats), price_sar: Number(p.price_sar), multi_coach: !!p.multi_coach }; });
+      paintPackages();
+    }).catch(function () {});
+  }
 
   // ---------- WhatsApp ----------
   function paintWa() {
@@ -580,27 +690,39 @@
     var note = state[name + '_note'].trim();
     return labels.join(lang() === 'ar' ? '، ' : ', ') + (labels.length && note ? (lang() === 'ar' ? '. ' : '. ') : '') + note;
   }
+  function reviewValue(name) {
+    switch (name) {
+      case 'name': return state.full_name.trim();
+      case 'accounts':
+        if (!state.accounts.length) return t('noAccounts');
+        return state.accounts.map(function (a) {
+          return [T[lang()].p[a.platform] + ' ', ltr(accountLabel(a)), a.followers == null ? '' : ' · ' + compact(a.followers)];
+        });
+      case 'content': case 'audience': case 'plan': case 'follow': return tagText(name);
+      case 'mawthooq':
+        return state.mawthooq === 'yes' ? t('yes') + (state.mawthooq_number.trim() ? ' · ' + t('licence', { n: state.mawthooq_number.trim() }) : '') : t('no');
+      case 'whatsapp': return [ltr(prettyWa(normWa(state.whatsapp) || state.whatsapp))];
+      case 'username': return state.no_account ? t('noAccount') : [ltr('@' + normUser(state.app_username))];
+      case 'trainees': return traineesText(parseInt(latinDigits(state.trainees_count), 10) || 0);
+      case 'mode': return T[lang()].modes[state.mode] || '';
+      case 'package': {
+        var p = planOf(state.package);
+        return p ? [ltr(planName(p)), ' · ' + upTo(p.seats) + ' · ', ltr(price(p.price_sar)), ' ' + t('perMonth')] : '';
+      }
+      case 'referral': return state.referral.trim() || t('none');
+      default: return '';
+    }
+  }
   function paintReview() {
     var dl = $('#ap-review');
     dl.textContent = '';
-    var rows = [
-      ['name', state.full_name.trim()],
-      ['accounts', state.accounts.map(function (a) {
-        return [T[lang()].p[a.platform] + ' ', ltr(accountLabel(a)), ' · ' + compact(a.followers)];
-      })],
-      ['content', tagText('content')],
-      ['audience', tagText('audience')],
-      ['plan', tagText('plan')],
-      ['mawthooq', state.mawthooq === 'yes' ? t('yes') + (state.mawthooq_number.trim() ? ' · ' + t('licence', { n: state.mawthooq_number.trim() }) : '') : t('no')],
-      ['whatsapp', [ltr(prettyWa(normWa(state.whatsapp) || state.whatsapp))]],
-      ['username', state.no_account ? t('noAccount') : [ltr('@' + normUser(state.app_username))]]
-    ];
+    var rows = STEPS.slice(1, QUESTIONS + 1).map(function (n) { return [n, reviewValue(n)]; });
     rows.forEach(function (r) {
       var row = el('button', 'ap-rev-row');
       row.type = 'button';
       var dt = el('span', 'ap-rev-k', $('[data-step="' + r[0] + '"] .ap-title').textContent.trim());
       var dd = el('span', 'ap-rev-v');
-      if (r[0] === 'accounts') r[1].forEach(function (parts) { var line = el('span', 'ap-rev-line'); line.append.apply(line, parts); dd.append(line); });
+      if (r[0] === 'accounts' && Array.isArray(r[1])) r[1].forEach(function (parts) { var line = el('span', 'ap-rev-line'); line.append.apply(line, parts); dd.append(line); });
       else if (Array.isArray(r[1])) { var one = el('span', 'ap-rev-line'); one.append.apply(one, r[1]); dd.append(one); }
       else dd.textContent = r[1];
       var pen = el('span', 'ap-rev-edit');
@@ -624,15 +746,30 @@
       var err = validate(STEPS[i]);
       if (err) { backToReview = true; show(STEPS[i]); fail(STEPS[i], err); return; }
     }
-    var payload = {
+    var accountsOut = state.accounts.map(function (a) {
+      return a.platform === 'other' ? { platform: 'other', url: a.url, followers: a.followers }
+        : { platform: a.platform, handle: a.handle, followers: a.followers };
+    });
+    var phone = normWa(state.whatsapp);
+    var payload = KIND === 'coach' ? {
       action: 'submit',
       full_name: state.full_name.trim(),
-      whatsapp: normWa(state.whatsapp),
+      phone: phone,
       app_username: state.no_account ? null : normUser(state.app_username),
-      accounts: state.accounts.map(function (a) {
-        return a.platform === 'other' ? { platform: 'other', url: a.url, followers: a.followers }
-          : { platform: a.platform, handle: a.handle, followers: a.followers };
-      }),
+      trainees_count: parseInt(latinDigits(state.trainees_count), 10),
+      mode: state.mode,
+      follow_tags: state.follow_tags, follow_note: state.follow_note.trim() || null,
+      plan: state.package,
+      accounts: accountsOut,
+      referral: state.referral.trim() || null,
+      lang: lang(),
+      company: form.elements.company.value
+    } : {
+      action: 'submit',
+      full_name: state.full_name.trim(),
+      whatsapp: phone,
+      app_username: state.no_account ? null : normUser(state.app_username),
+      accounts: accountsOut,
       content_tags: state.content_tags, content_note: state.content_note.trim() || null,
       audience_tags: state.audience_tags, audience_note: state.audience_note.trim() || null,
       plan_tags: state.plan_tags, plan_note: state.plan_note.trim() || null,
@@ -653,7 +790,7 @@
         var w = $('#ap-done-wa');
         w.textContent = '';
         var parts = t('doneWa', { wa: '\u0000' }).split('\u0000');
-        w.append(parts[0], ltr(prettyWa(payload.whatsapp)), parts[1] || '');
+        w.append(parts[0], ltr(prettyWa(phone)), parts[1] || '');
         state.step = 'done';
         show('done');
         return;
@@ -661,8 +798,11 @@
       var code = j && j.error && j.error.code || '';
       if (j && j.status === 429) out.textContent = t('sendRate');
       else if (/^invalid_application/.test(code)) {
-        var map = { name: 'name', whatsapp: 'whatsapp', accounts: 'accounts', followers: 'accounts', content: 'content',
-          audience: 'audience', plan: 'plan', mawthooq: 'mawthooq', username: 'username' };
+        var map = KIND === 'coach'
+          ? { name: 'name', phone: 'whatsapp', accounts: 'accounts', followers: 'accounts', trainees: 'trainees', mode: 'mode',
+            follow: 'follow', plan: 'package', username: 'username' }
+          : { name: 'name', whatsapp: 'whatsapp', accounts: 'accounts', followers: 'accounts', content: 'content',
+            audience: 'audience', plan: 'plan', mawthooq: 'mawthooq', username: 'username' };
         var which = map[code.replace('invalid_application_', '')];
         if (which) { backToReview = true; show(which); fail(which, t('sendInvalid') + ' ' + (validate(which) || '')); }
         else out.textContent = t('sendServer');
@@ -702,8 +842,12 @@
       $$('.ap-chip', g).forEach(function (c) { c.setAttribute('aria-pressed', String(state[key].indexOf(c.getAttribute('data-v')) >= 0)); });
     });
     $$('textarea.ap-text').forEach(function (ta) { ta.value = state[ta.name] || ''; });
-    $('#ap-maw-num').value = state.mawthooq_number;
+    if (mawNum) mawNum.value = state.mawthooq_number;
     paintMawthooq();
+    if (traineesInput) traineesInput.value = state.trainees_count;
+    paintMode();
+    if (refInput) refInput.value = state.referral;
+    paintPackages();
     $('#ap-wa').value = state.whatsapp;
     paintWa();
     $('#ap-user').value = state.app_username;
@@ -750,6 +894,8 @@
     paintWa();
     if (current === 'username') checkUser();
     if (current === 'review') paintReview();
+    paintPackages();
+    if (traineesInput && traineesInput.value) traineesInput.dispatchEvent(new Event('input'));
   }).observe(root, { attributes: true, attributeFilter: ['lang'] });
 
   fill();
