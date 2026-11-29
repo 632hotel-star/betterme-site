@@ -202,6 +202,28 @@
 .ap-check { display: flex; align-items: center; gap: 10px; margin-top: 18px; font-size: 16px; font-weight: 700; color: var(--ink-2); cursor: pointer; }
 .ap-check input { width: 22px; height: 22px; accent-color: var(--accent); }
 
+/* ---------- coaches: three choices, the packages ---------- */
+.ap-choices.three { grid-template-columns: repeat(3, 1fr); }
+.ap-choices.three .ap-choice { padding: 20px 8px; font-size: 16px; }
+.ap-num { max-width: 220px; font-family: var(--font-num); font-size: 28px; text-align: center; }
+.ap-optional { font-size: 0.5em; font-weight: 700; color: var(--ink-3); white-space: nowrap; }
+.ap-packages { display: grid; gap: 10px; margin-top: 24px; }
+@media (min-width: 560px) { .ap-packages { grid-template-columns: 1fr 1fr; } }
+.ap-pack {
+  display: grid; gap: 4px; padding: 16px 18px; border: 0; border-radius: 20px; background: var(--tint); color: var(--ink);
+  text-align: start; font: inherit; cursor: pointer; transition: box-shadow 160ms, background 160ms, transform 160ms var(--ease);
+}
+.ap-pack:active { transform: scale(0.98); }
+.ap-pack[aria-checked="true"] { background: #fff; box-shadow: inset 0 0 0 2px var(--accent), 0 6px 18px rgba(0, 96, 240, 0.14); }
+.ap-pack-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ap-pack-name { font-size: 20px; font-weight: 800; }
+.ap-pack-fit { padding: 4px 10px; border-radius: 999px; background: #e8f0fe; color: var(--accent); font-size: 12px; font-weight: 800; white-space: nowrap; }
+.ap-pack-seats { font-size: 15px; font-weight: 700; color: var(--ink-2); }
+.ap-pack-price { margin-top: 4px; font-size: 17px; font-weight: 800; }
+.ap-pack-price bdi { font-family: var(--font-num); font-size: 24px; }
+.ap-pack-note { font-size: 13px; font-weight: 700; color: var(--ink-3); }
+.ap-pack[aria-checked="true"] .ap-pack-price { color: var(--accent); }
+
 /* ---------- review ---------- */
 .ap-review { display: grid; margin-top: 24px; border-radius: 22px; background: var(--tint); overflow: hidden; }
 .ap-rev + .ap-rev { border-top: 1px solid #e3e3e8; }
