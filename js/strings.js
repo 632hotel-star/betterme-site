@@ -175,6 +175,7 @@ BM.strings = {
       'co.titleB': 'in one place.',
       'co.lead': 'Every trainee logs workouts, food and weight in BetterMe; it all reaches you on its own, and you send their plan from the same app.',
       'co.contact': 'Contact us',
+      'co.devicesAlt': 'The BM Coach app for coaches on the Mac, iPad and iPhone',
       'co.boardAlt': 'The coach dashboard: every trainee on one screen',
       'co.boardT': 'Coach dashboard',
       'co.trainees': 'trainees',
