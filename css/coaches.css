@@ -213,6 +213,19 @@
   .co-cell.wide { grid-column: span 4; }
   .co-cell.half { grid-column: span 3; }
 }
+/* ---------- the hero: one centred column with the coach's app on the Mac, iPad and iPhone (owner 2026-12-03) ----------
+   Apple's own product bezels (Apple Design Resources: MacBook Pro M5 14" Space Black, iPad Pro (M5) 13" Space Black,
+   iPhone 18 Pro Max Black) with the real BM Coach screens, used as Apple's marketing guidelines ask: as they are, side by
+   side, no shadow, no tilt, no overlap, no background, all three side by side on every screen (owner: also on phones);
+   on phones the picture runs into the side gutters to stay as large as it can. One picture per language (data-shot). */
+.co-hero-in { grid-template-columns: 1fr !important; }
+.co-hero-copy { align-items: center !important; text-align: center !important; }
+.co-hero .co-lead { margin-top: clamp(26px, 4vw, 44px); }
+.co-hero .co-board { margin-top: 8px; }
+.dv-stage { width: calc(100% + var(--gutter) * 2 - 20px); margin: clamp(26px, 5vw, 52px) calc(var(--gutter) * -1 + 10px) 0; }
+@media (min-width: 700px) { .dv-stage { width: 100%; max-width: 1080px; margin-inline: auto; } }
+.dv-mock { display: block; width: 100%; height: auto; }
+
 @media (prefers-reduced-motion: reduce) {
   .co-board .pending, .co-cell .pending { opacity: 1; transform: none; }
 }
