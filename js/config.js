@@ -18,8 +18,8 @@ BM.config = {
 
   // BetterMe's own accounts (checked 2026-11-03).
   social: {
-    tiktok: 'https://www.tiktok.com/@betterme.ai1',
-    instagram: 'https://www.instagram.com/betterme.ai1/'
+    tiktok: 'https://www.tiktok.com/@betterme.sa',
+    instagram: 'https://www.instagram.com/betterme.sa/'
   },
 
   // Public legal pages (same text as in the app). Source: docs/APP_STORE_SUBMISSION.md §1.
