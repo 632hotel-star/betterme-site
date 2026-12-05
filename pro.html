@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>BetterMe Pro</title>
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="dark">
+  <!-- The in-app price popup (owner, 2026-12-06) opens this page: it sends the phone straight back to the app's
+       subscription screen (betterme://paywall). Without the app, the button goes to the App Store. -->
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #000; color: #fff;
+           font: 17px/1.5 -apple-system, "SF Arabic", system-ui, sans-serif; text-align: center; }
+    main { padding: 32px 24px; max-width: 360px; }
+    h1 { font-size: 22px; margin: 0 0 8px; }
+    p { margin: 0 0 24px; color: #b5b5b5; }
+    a { display: block; padding: 14px; border-radius: 14px; text-decoration: none; font-weight: 600; margin-top: 12px; }
+    .open { background: #fff; color: #000; }
+    .store { color: #fff; border: 1px solid #444; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>BetterMe Pro</h1>
+    <p>نفتح لك صفحة الاشتراك في التطبيق…</p>
+    <a class="open" href="betterme://paywall">افتح BetterMe</a>
+    <a class="store" href="https://apps.apple.com/sa/app/id6825474864">حمّل التطبيق من App Store</a>
+  </main>
+  <script>setTimeout(function () { location.href = 'betterme://paywall'; }, 150);</script>
+</body>
+</html>
