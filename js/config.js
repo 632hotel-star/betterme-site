@@ -52,9 +52,9 @@ BM.config = {
   // Customer service on WhatsApp (the same number the app uses for «شاركنا الربح» and the coaches' feedback).
   whatsapp: '966507047815',
 
-  // BetterMe's own price (Saudi App Store): monthly 7.99 SAR since 2026-11-04 (owner), plus the app's own 3-day
+  // BetterMe's own price (Saudi App Store): monthly 14.99 SAR, yearly 119.99 SAR since 2026-12-07 (owner; 7.99 / 75.99 before), plus the app's own 3-day
   // trial per account (no Apple introductory offer). The page shows the monthly price only; yearly is not re-checked.
-  price: { monthly: 7.99, yearly: 75.99, trialDays: 3 },
+  price: { monthly: 14.99, yearly: 119.99, trialDays: 3 },
 
   // "Why pay for more than one subscription?" Service categories with a blurred icon of the reference app
   // (assets/cmp-<key>.webp, blur baked in), no app names. Monthly prices, Saudi App Store, `checkedOn` (README.md).
