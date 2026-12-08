@@ -11,7 +11,7 @@
   <meta property="og:site_name" content="BetterMe">
   <meta property="og:title" content="BetterMe">
   <meta property="og:description" content="كل اللي تحتاجه للنادي، بتطبيق واحد">
-  <meta property="og:image" content="https://betterme.fitness/assets/og.png">
+  <meta property="og:image" content="https://betterme.sa/assets/og.png">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,6 +22,7 @@
        · /s/<code>  something shared from the app (0093, owner 2026-11-18): a meal from «وجباتي», a routine or a whole
                     program, read from the server (share_get: the snapshot only, never who shared it) and shown tidy,
                     with «افتح في BetterMe» (betterme://share/<code>) and the App Store.
+       A legal page asked for at an older address (/privacy.html, /en/terms.html, …) goes to its page (/privacy/).
        Anything else is the site's plain «not found». -->
   <style>
     :root {
@@ -200,6 +201,10 @@
     var APP_STORE = 'https://apps.apple.com/app/id6825474864';
     var ALPHABET = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/;
     var path = location.pathname;
+
+    // ---- a legal page under an older address (/privacy.html, /en/terms.html, /legal/ar/support.txt, …) → its page ----
+    var lg = path.match(/^\/(?:legal\/)?(?:(ar|en)\/)?(terms|privacy|subscriptions|health|ai|data-rights|support|affiliate)(?:\.html|\.txt)$/);
+    if (lg) { location.replace('/' + lg[2] + '/' + (lg[1] ? '#' + lg[1] : '')); return; }
 
     // ---- a coach's invite (/c/<code>) ----
     var c = path.match(/^\/c\/([A-Za-z0-9-]{8,10})\/?$/);
