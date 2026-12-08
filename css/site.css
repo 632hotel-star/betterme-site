@@ -605,6 +605,25 @@ html.motion .hero-copy > :nth-child(3) { animation-delay: 120ms; }
 .idea-arrow { padding-top: 21px; color: var(--ink-3); }
 .idea-arrow svg { width: 22px; height: 22px; }
 [dir="ltr"] .idea-arrow svg { transform: scaleX(-1); }
+.idea-row > li.idea-wide { width: 112px; white-space: normal; }
+
+/* ---------- affiliates: the link or a code (owner, 2026-12-08), side by side; each with its plus and its catch ---------- */
+.ways-chapter { padding-top: 0; }
+.ways-grid { display: grid; gap: 16px; margin-top: 44px; }
+.way { display: flex; flex-direction: column; gap: 14px; padding: 30px 28px; border-radius: var(--radius); background: var(--tint); }
+.way-head { display: flex; align-items: center; gap: 14px; }
+.way-ico { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: #fff; }
+.way-ico svg { width: 26px; height: 26px; }
+.way-name { font-size: clamp(24px, 3vw, 30px); font-weight: 800; line-height: 1.2; }
+.way-what { font-size: 17px; font-weight: 700; line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
+.way-points { display: grid; gap: 14px; padding-top: 18px; border-top: 1px solid var(--line); }
+.way-points li { display: flex; align-items: flex-start; gap: 12px; font-size: 16px; font-weight: 600; line-height: 1.5; color: var(--ink); text-wrap: pretty; }
+.way-mark { display: grid; place-items: center; flex: none; width: 28px; height: 28px; margin-top: 2px; border-radius: 50%; background: #e8f0fe; color: var(--accent); }
+.way-mark svg { width: 15px; height: 15px; }
+.way-con .way-mark { background: #e8e8ed; color: var(--ink-2); }
+.way-k { display: block; font-size: 13px; font-weight: 800; color: var(--accent); }
+.way-con .way-k { color: var(--ink-3); }
+@media (min-width: 700px) { .ways-grid { grid-template-columns: 1fr 1fr; } }
 
 /* ---------- affiliates: the link's journey ----------
    With motion the scene pins and the scroll plays five scenes in turn; each scene's own movement follows --t (0 → 1,
