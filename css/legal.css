@@ -1,0 +1,92 @@
+/*
+ * The legal pages (/privacy, /terms, /support, ...; built by scripts/legal/build_site_legal.py) in the site's look:
+ * a white page, Almarai for Arabic and SF Pro for English, the app icon's blue for links, pills for buttons.
+ * Each page holds the Arabic block (#ar) and the English block (#en). With JavaScript, <html data-lang> picks one.
+ * Without it, the Arabic shows, and the English when the address ends in #en.
+ */
+:root {
+  --bg: #fff;
+  --tint: #f5f5f7;
+  --ink: #1d1d1f;
+  --ink-2: #6e6e73;
+  --ink-3: #86868b;
+  --line: #d2d2d7;
+  --accent: #0060f0;
+  --font: "Almarai", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-en: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Almarai", sans-serif;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink-2);
+  font: 400 17px/1.8 var(--font); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+[lang="ar"] { font-family: var(--font); }
+[lang="en"] { font-family: var(--font-en); }
+.lg-doc[lang="en"] { line-height: 1.6; letter-spacing: -0.01em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+/* which language shows */
+html:not(.js) #en { display: none; }
+html:not(.js) #en:target { display: block; }
+html:not(.js) body:has(#en:target) #ar { display: none; }
+html.js[data-lang="ar"] #en, html.js[data-lang="en"] #ar { display: none; }
+
+.lg-doc { width: 100%; max-width: 760px; margin-inline: auto; padding-inline: 22px; }
+
+/* top bar: the name (home) and the language switch */
+.lg-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding-block: calc(env(safe-area-inset-top) + 18px) 14px;
+}
+.lg-brand { font: 700 21px/1 var(--font-en); color: var(--ink); text-decoration: none; letter-spacing: -0.01em; }
+.lg-switch {
+  font-weight: 700; font-size: 15px; line-height: 1; color: var(--ink); text-decoration: none;
+  padding: 10px 16px; border-radius: 999px; background: var(--tint);
+}
+.lg-switch:hover { background: #e8e8ed; }
+
+/* the text */
+.lg-main { padding-block: 28px 8px; }
+.lg-eyebrow { margin: 0; font-size: 13px; font-weight: 700; color: var(--accent); }
+.lg-doc[lang="en"] .lg-eyebrow { letter-spacing: 0.02em; }
+h1 { margin: 6px 0 10px; font-size: clamp(32px, 7vw, 48px); font-weight: 800; line-height: 1.2; color: var(--ink); }
+.lg-doc[lang="en"] h1 { letter-spacing: -0.03em; line-height: 1.08; }
+.lg-meta { margin: 0 0 26px; padding-bottom: 20px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--ink-3); }
+.lg-text h2 { margin: 38px 0 10px; font-size: 22px; font-weight: 800; line-height: 1.4; color: var(--ink); }
+.lg-text h3 { margin: 26px 0 8px; font-size: 18px; font-weight: 700; line-height: 1.45; color: var(--ink); }
+.lg-text p { margin: 0 0 14px; }
+.lg-text ul { margin: 0 0 16px; padding-inline-start: 22px; }
+.lg-text li { margin: 7px 0; }
+.lg-text strong, .lg-text b { font-weight: 700; color: var(--ink); }
+.lg-text a, .lg-list a { color: var(--accent); text-decoration: none; overflow-wrap: anywhere; }
+.lg-text a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.callout { margin: 0 0 22px; padding: 18px 20px; border-radius: 22px; background: var(--tint); color: var(--ink); }
+
+/* the list of pages (/legal) */
+.lg-list { list-style: none; margin: 0; padding: 0; border-radius: 22px; background: var(--tint); overflow: hidden; }
+.lg-list li + li { border-top: 1px solid var(--line); }
+.lg-list a { display: block; padding: 16px 20px; font-weight: 700; color: var(--ink); }
+.lg-list a:hover { background: #ececf0; }
+
+/* footer: every legal page, then home */
+.lg-foot {
+  margin-top: 56px; padding-block: 22px calc(28px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-2);
+}
+.lg-docs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.lg-docs a {
+  padding: 8px 14px; border-radius: 999px; background: var(--tint);
+  font-weight: 700; color: var(--ink); text-decoration: none;
+}
+.lg-docs a:hover { background: #e8e8ed; }
+.lg-docs a[aria-current="page"] { background: var(--ink); color: #fff; }
+.lg-small { margin: 0; }
+.lg-small a { color: inherit; text-decoration: none; }
+.lg-small a:hover { color: var(--ink); text-decoration: underline; }
+
+@media print {
+  .lg-bar .lg-switch, .lg-foot { display: none; }
+}
