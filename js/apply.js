@@ -6,6 +6,14 @@
  * the way people write them (12k, 12.5 ألف, ١٢٠٠٠, 1.2m), YouTube channels get their official subscriber count,
  * the BetterMe username is checked live, Saudi numbers are written in full (+966…), the browser keeps the draft on
  * this device until it is sent, the phone's back button goes to the previous question.
+ * Coaches (0146, owner 2026-12-08): the BetterMe username is required and must be an account (no «I don't have one»);
+ * «!» beside it shows how to make one in three steps; BetterMe's «سجّل الآن» opens the page with #u=<username>, which
+ * fills it in and is read only here (it stays in the fragment, so it never reaches a server log).
+ * Affiliates (0149, owner 2026-12-08: «اما كود او رابط … لازم تختار واحد»): the first question is the way they work, the
+ * Apple link or a code, one of the two required; it goes to the server as preferred_type. Picking the code adds the next
+ * step, «اكتب كودك» (the same day: «يتأكد مع صفحتنا إذا كان الكود مكرر ولا جديد»): the code is read the way the server
+ * reads it (affiliate_apply_code_normalize: capitals, spaces . _ - dropped, 3–20 Latin letters or digits), checked with the
+ * function as they type (free → «متاح», taken → can't go on), sent as requested_code and checked again on send.
  */
 (function () {
   'use strict';
@@ -15,7 +23,11 @@
 
   var KIND = form.getAttribute('data-kind') === 'coach' ? 'coach' : 'affiliate';
   var STEPS = Array.prototype.map.call(document.querySelectorAll('.ap-step'), function (s) { return s.getAttribute('data-step'); });
-  var QUESTIONS = STEPS.length - 3; // everything between the welcome and the review
+  // The steps this person goes through: the code step only after picking the code (affiliates). Questions are
+  // everything between the welcome and the review.
+  function skipped(name) { return name === 'code' && state.preferred_type !== 'code'; }
+  function flow() { return STEPS.filter(function (n) { return !skipped(n); }); }
+  function questions() { return flow().length - 3; }
   var DRAFT = 'bm-' + KIND + '-apply-v1';
   var MAX_ACCOUNTS = 8;
 
@@ -29,6 +41,10 @@
       accLink: 'حط رابط الحساب كامل، يبدأ بـ https://', accFollowers: 'اكتب عدد المتابعين تقريبًا، مثل 12 ألف أو 12k.',
       accDup: 'أضفت هذا الحساب من قبل.', accMax: 'يكفي 8 حسابات.',
       pick: 'اختر وحدة على الأقل، أو اكتب بكلماتك.', mawPick: 'اختر نعم أو لا.',
+      typePick: 'لازم تختار وحدة: الرابط أو الكود.', types: { link: 'الرابط', code: 'الكود' },
+      codeMissing: 'اكتب الكود اللي تبغاه.', codeBad: 'الكود من 3 إلى 20: أحرف إنجليزية وأرقام بس.',
+      codeChars: 'أحرف إنجليزية وأرقام بس.', codeChecking: 'نتأكد من الكود…', codeFree: 'متاح',
+      codeTaken: 'الكود مستخدم، اختر غيره.',
       waBad: 'اكتب رقم صحيح، مثل 0501234567.',
       traineesBad: 'اكتب عدد متدربينك الحاليين، ولو صفر.', modePick: 'اختر وحدة.', packagePick: 'اختر الباقة اللي تناسبك.',
       perMonth: 'ريال شهريًا', fits: 'تناسب عدد متدربينك', multiCoach: 'يتشارك فيها أكثر من مدرب',
@@ -42,11 +58,19 @@
       followers: '{n} متابع', subscribers: '{n} مشترك', edit: 'تعديل', remove: 'حذف', open: 'افتح الحساب',
       total: 'مجموع متابعينك تقريبًا: {n}',
       userChecking: 'نتأكد من اليوزر…', userFound: 'لقينا حسابك في BetterMe', userNotFound: 'ما لقينا هذا اليوزر في BetterMe، تأكد منه.',
+      // coaches: the username is required (0146) and «!» shows how to make an account
+      userHelpCoach: 'لازم يكون لك حساب في تطبيق BetterMe، وعليه نفعّل لك حساب المدرب.',
+      userMissingCoach: 'اكتب يوزرك في BetterMe. ما عندك حساب؟ اضغط علامة التعجب (!) وتشوف كيف تسويه.',
+      userNoAccount: 'ما عندك حساب؟ اضغط علامة التعجب (!) وتشوف كيف تسويه.',
+      howBtn: 'كيف أسوي حساب في BetterMe؟', close: 'إغلاق', howT: 'سوّ حسابك في BetterMe بـ3 خطوات',
+      how1: 'حمّل BetterMe من App Store.', how2: 'سوّ حسابك واختر اسم المستخدم (اليوزر).',
+      how3: 'بصفحة الاشتراك ابدأ التجربة المجانية، أو وقّف عندها. ما يحتاج تشترك لين نقبلك كمدرب.',
+      howAfter: 'بعدها ارجع هنا واكتب يوزرك.', howStore: 'حمّل BetterMe',
       yes: 'نعم', no: 'لا', licence: 'رقم الرخصة {n}', noAccount: 'ما عندي حساب في التطبيق للحين',
       sendRate: 'أرسلت طلبات كثيرة اليوم من هذا الجهاز. جرّب بكرة.',
       sendNet: 'ما قدرنا نرسل الحين. تأكد من الإنترنت وجرّب مرة ثانية.',
       sendServer: 'صار خطأ من عندنا. جرّب بعد شوي.', sendInvalid: 'فيه جواب يحتاج تعديل:',
-      sending: 'نرسل…', doneWa: 'بنتواصل معك على {wa}',
+      sending: 'نرسل…', doneWa: 'لما نقبلك يوصلك إشعار في تطبيق BetterMe، وبعدها تواصل معنا على {wa}',
       ph: { snapchat: 'يوزر السناب', tiktok: 'username', instagram: 'username', x: 'username', youtube: 'اسم القناة بعد @', other: 'https://' },
       p: { snapchat: 'سناب', tiktok: 'تيك توك', instagram: 'انستقرام', x: 'X', youtube: 'يوتيوب', other: 'موقع آخر' },
       k: 'ألف', m: 'مليون'
@@ -60,6 +84,10 @@
       accLink: 'Paste the full profile link, starting with https://', accFollowers: 'Write the rough follower count, like 12k or 12000.',
       accDup: 'You already added this account.', accMax: 'Eight accounts is enough.',
       pick: 'Pick at least one, or write it in your own words.', mawPick: 'Pick yes or no.',
+      typePick: 'You have to pick one: the link or the code.', types: { link: 'The link', code: 'The code' },
+      codeMissing: 'Write the code you want.', codeBad: 'Codes are 3 to 20 English letters and numbers only.',
+      codeChars: 'English letters and numbers only.', codeChecking: 'Checking the code…', codeFree: 'Available',
+      codeTaken: 'That code is taken; pick another.',
       waBad: 'Write a valid number with its country code, like +966501234567.',
       traineesBad: 'Write how many trainees you have now, even zero.', modePick: 'Pick one.', packagePick: 'Pick the package that suits you.',
       upTo: 'Up to {n} trainees', perMonth: 'SAR a month', fits: 'Fits your trainees', multiCoach: 'Shared by several coaches',
@@ -73,11 +101,18 @@
       followers: '{n} followers', subscribers: '{n} subscribers', edit: 'Edit', remove: 'Remove', open: 'Open the account',
       total: 'Your followers in all: about {n}',
       userChecking: 'Checking…', userFound: 'Found your BetterMe account', userNotFound: 'We couldn’t find that username on BetterMe; check it.',
+      userHelpCoach: 'You need an account in the BetterMe app; that’s the one we turn into your coach account.',
+      userMissingCoach: 'Write your BetterMe username. No account yet? Tap the (!) to see how to make one.',
+      userNoAccount: 'No account yet? Tap the (!) to see how to make one.',
+      howBtn: 'How do I make a BetterMe account?', close: 'Close', howT: 'Make your BetterMe account in 3 steps',
+      how1: 'Download BetterMe from the App Store.', how2: 'Create your account and pick your username.',
+      how3: 'On the subscription page, start the free trial or just stop there. No need to subscribe until you’re accepted as a coach.',
+      howAfter: 'Then come back here and type your username.', howStore: 'Download BetterMe',
       yes: 'Yes', no: 'No', licence: 'Licence number {n}', noAccount: 'No account in the app yet',
       sendRate: 'Too many applications from this device today. Try again tomorrow.',
       sendNet: 'We couldn’t send it right now. Check your connection and try again.',
       sendServer: 'Something went wrong on our side. Try again in a moment.', sendInvalid: 'One answer needs a fix:',
-      sending: 'Sending…', doneWa: 'We’ll reach you on {wa}',
+      sending: 'Sending…', doneWa: 'Once we accept you, BetterMe sends you a notification; then message us on {wa}',
       ph: { snapchat: 'Snapchat username', tiktok: 'username', instagram: 'username', x: 'username', youtube: 'channel handle after @', other: 'https://' },
       p: { snapchat: 'Snapchat', tiktok: 'TikTok', instagram: 'Instagram', x: 'X', youtube: 'YouTube', other: 'other site' },
       k: 'K', m: 'M'
@@ -180,6 +215,9 @@
     return /^\+9665\d{8}$/.test(e) ? '+966 ' + e.slice(4, 6) + ' ' + e.slice(6, 9) + ' ' + e.slice(9) : e;
   }
   function normUser(raw) { return String(raw || '').trim().replace(/^@+/, '').toLowerCase(); }
+  // A requested code the way the server reads it (0149 affiliate_apply_code_normalize).
+  function normCode(raw) { return latinDigits(raw).toUpperCase().replace(/[\s._-]+/g, ''); }
+  function codeOk(c) { return /^[A-Z0-9]{3,20}$/.test(c); }
   function userOk(u) { return /^[a-z0-9_.]{3,20}$/.test(u); }
 
   // ---------- the server ----------
@@ -205,7 +243,7 @@
   // ---------- state, kept on this device until it is sent ----------
   function fresh() {
     return {
-      step: 'intro', full_name: '', accounts: [], content_tags: [], content_note: '', audience_tags: [], audience_note: '',
+      step: 'intro', preferred_type: null, requested_code: '', code_free: null, full_name: '', accounts: [], content_tags: [], content_note: '', audience_tags: [], audience_note: '',
       plan_tags: [], plan_note: '', mawthooq: null, mawthooq_number: '', whatsapp: '', app_username: '', no_account: false,
       // coaches
       trainees_count: '', mode: null, follow_tags: [], follow_note: '', package: null, referral: '', no_accounts: false
@@ -214,7 +252,9 @@
   function load() {
     try {
       var s = JSON.parse(localStorage.getItem(DRAFT) || 'null');
-      if (s && typeof s === 'object' && Array.isArray(s.accounts)) return Object.assign(fresh(), s);
+      // Coaches can no longer skip the username (0146): a draft saved before that keeps its answers, not the skip.
+      // A code's answer is asked again (someone may have taken it since).
+      if (s && typeof s === 'object' && Array.isArray(s.accounts)) return Object.assign(fresh(), s, { code_free: null }, KIND === 'coach' ? { no_account: false } : {});
     } catch (e) {}
     return null;
   }
@@ -230,12 +270,25 @@
   var draft = load();
   var state = fresh();
   var current = 'intro';
+  // BetterMe's «سجّل الآن»: …/coaches-apply.html#u=<username>. Read once here (the address is cleaned at the end of this
+  // file), kept only in this form, never logged.
+  var PREFILL = null;
+  if (KIND === 'coach') {
+    try {
+      var pu = normUser(new URLSearchParams((location.hash || '').slice(1)).get('u'));
+      if (userOk(pu)) PREFILL = pu;
+    } catch (e) {}
+  }
+  function prefill() { if (PREFILL) { state.app_username = PREFILL; state.user_found = null; } }
+  prefill();
   var backToReview = false;
 
   // ---------- moving between questions ----------
   var progress = $('#ap-progress'), count = $('#ap-count'), back = $('#ap-back');
   function show(name, opts) {
     opts = opts || {};
+    // a step this person skips (the code, after picking the link): the one after it
+    while (skipped(name)) name = STEPS[STEPS.indexOf(name) + 1];
     var from = STEPS.indexOf(current), to = STEPS.indexOf(name);
     $$('.ap-step').forEach(function (s) {
       var on = s.getAttribute('data-step') === name;
@@ -249,13 +302,15 @@
     if (opts.push !== false) {
       try { history.pushState(null, '', name === 'intro' ? location.pathname + location.search : '#' + name); } catch (e) {}
     }
-    var q = to; // 1 … 8 questions, 9 review
-    progress.style.width = name === 'done' ? '100%' : (Math.min(q, QUESTIONS + 1) / (QUESTIONS + 1) * 100) + '%';
+    var q = flow().indexOf(name), total = questions(); // 1 … total questions, then the review
+    progress.style.width = name === 'done' ? '100%' : (Math.min(q, total + 1) / (total + 1) * 100) + '%';
     paintCount();
     back.hidden = name === 'intro' || name === 'done';
     if (name === 'accounts') paintAccounts();
     if (name === 'review') paintReview();
     if (name === 'package') paintPackages();
+    if (name === 'username' && KIND === 'coach') checkUser();
+    if (name === 'code') { paintCode(); if (state.code_free == null) checkCode(); }
     root.classList.toggle('ap-at-start', name === 'intro');
     window.scrollTo(0, 0);
     if (opts.focus !== false) {
@@ -269,17 +324,58 @@
     }
   }
   function paintCount() {
-    var i = STEPS.indexOf(current);
-    count.textContent = i >= 1 && i <= QUESTIONS ? t('count', { n: i, total: QUESTIONS }) : current === 'review' ? t('reviewCount') : '';
+    var i = flow().indexOf(current), total = questions();
+    count.textContent = i >= 1 && i <= total ? t('count', { n: i, total: total }) : current === 'review' ? t('reviewCount') : '';
   }
+  var userWaiting = false, codeWaiting = false;
   function next() {
     var err = validate(current);
     if (err) return fail(current, err);
+    // Coaches: the username must be an account, so a check still to come is waited for (when it can't be made, the
+    // server checks it again on send).
+    if (current === 'username' && KIND === 'coach' && state.user_found == null) {
+      if (userWaiting) return;
+      userWaiting = true;
+      checkUser().then(function () {
+        userWaiting = false;
+        if (current !== 'username') return;
+        var e2 = validate('username');
+        if (e2) return fail('username', e2);
+        clearErr('username');
+        advance();
+      });
+      return;
+    }
+    // The code: a check still to come is waited for; taken stops here (when it can't be made, the server checks on send).
+    if (current === 'code' && state.code_free == null) {
+      if (codeWaiting) return;
+      codeWaiting = true;
+      checkCode().then(function () {
+        codeWaiting = false;
+        if (current !== 'code') return;
+        var e3 = validate('code');
+        if (e3) return fail('code', e3);
+        clearErr('code');
+        advance();
+      });
+      return;
+    }
     clearErr(current);
-    if (backToReview && current !== 'review') { backToReview = false; return show('review'); }
-    show(STEPS[STEPS.indexOf(current) + 1]);
+    advance();
+  }
+  function advance() {
+    if (backToReview && current !== 'review') {
+      // changed to the code from the review: its code first
+      if (current === 'type' && !skipped('code') && validate('code')) return show('code');
+      backToReview = false;
+      return show('review');
+    }
+    var f = flow();
+    show(f[f.indexOf(current) + 1]);
   }
   function fail(name, msg) {
+    // a taken code is said once, by its status under the field
+    if (name === 'code' && state.code_free === false && msg === t('codeTaken')) msg = '';
     var el = $('.ap-err:not([id])', step(name)) || $('.ap-err', step(name));
     if (name === 'accounts') el = $('#ap-accs-err');
     el.textContent = msg;
@@ -310,12 +406,26 @@
       case 'content': case 'audience': case 'plan': case 'follow':
         return state[name + '_tags'].length || state[name + '_note'].trim() ? null : t('pick');
       case 'mawthooq': return state.mawthooq ? null : t('mawPick');
+      case 'type': return state.preferred_type === 'link' || state.preferred_type === 'code' ? null : t('typePick');
+      case 'code': {
+        if (skipped('code')) return null;
+        var c = normCode(state.requested_code);
+        if (!c) return t('codeMissing');
+        if (!codeOk(c)) return t('codeBad');
+        return state.code_free === false ? t('codeTaken') : null;
+      }
       case 'whatsapp': {
         if (normWa(state.whatsapp)) return null;
         var d = latinDigits(state.whatsapp).replace(/\D/g, '');
         return /^0?5/.test(d) || /^9665/.test(d) ? t('waBadSa') : t('waBad');
       }
       case 'username':
+        if (KIND === 'coach') {
+          var cu = normUser(state.app_username);
+          if (!cu) return t('userMissingCoach');
+          if (!userOk(cu)) return t('userBad');
+          return state.user_found === false ? t('userNoAccount') : null;
+        }
         if (state.no_account) return null;
         if (!normUser(state.app_username)) return t('userMissing');
         return userOk(normUser(state.app_username)) ? null : t('userBad');
@@ -516,6 +626,68 @@
     ta.addEventListener('input', function () { state[ta.name] = ta.value; save(); });
   });
 
+  // ---------- the way: the link or a code (affiliates, 0149) ----------
+  $$('.ap-way[data-type]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.preferred_type = b.getAttribute('data-type');
+      paintType();
+      clearErr('type');
+      save();
+      setTimeout(function () { if (current === 'type' && state.preferred_type) next(); }, 320);
+    });
+  });
+  function paintType() {
+    $$('.ap-way[data-type]').forEach(function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-type') === state.preferred_type)); });
+  }
+
+  // ---------- the code they want, checked with the server as they type (affiliates, 0149) ----------
+  var codeTimer = null, codeAsked = '', codePending = null, codeInput = $('#ap-code');
+  function paintCode(status) {
+    var out = $('#ap-code-status');
+    if (!out) return;
+    var c = normCode(state.requested_code);
+    if (status === undefined) {
+      status = !c ? null : /[^A-Z0-9]/.test(c) ? 'chars' : !codeOk(c) ? null
+        : state.code_free === true ? 'free' : state.code_free === false ? 'taken' : null;
+    }
+    out.className = 'ap-detect' + (status === 'free' ? ' is-found' : status === 'taken' ? ' is-taken' : status === 'chars' ? ' is-missing'
+      : status === 'checking' ? ' is-checking' : '');
+    out.textContent = status === 'checking' ? t('codeChecking') : status === 'free' ? t('codeFree') : status === 'taken' ? t('codeTaken')
+      : status === 'chars' ? t('codeChars') : '';
+    $('#ap-code-field').classList.toggle('is-found', status === 'free');
+    $('#ap-code-field').classList.toggle('is-taken', status === 'taken');
+  }
+  // Asks the function (the «next» button waits for it). Unknown when it can't answer: the server checks again on send.
+  function checkCode() {
+    clearTimeout(codeTimer);
+    var c = normCode(state.requested_code);
+    if (!codeOk(c)) { state.code_free = null; paintCode(); return Promise.resolve(); }
+    if (c === codeAsked && state.code_free != null) { paintCode(); return Promise.resolve(); }
+    if (c === codeAsked && codePending) return codePending;
+    codeAsked = c;
+    paintCode('checking');
+    var asked = codePending = api({ action: 'code', code: c }).then(function (j) {
+      if (c !== normCode(state.requested_code)) return;
+      if (j && j.ok && j.data && j.data.valid) state.code_free = !!j.data.available;
+      else { state.code_free = null; codeAsked = ''; }
+      save();
+      paintCode();
+    }).catch(function () {
+      if (c !== normCode(state.requested_code)) return;
+      state.code_free = null; codeAsked = ''; paintCode();
+    }).then(function () { if (codePending === asked) codePending = null; });
+    return asked;
+  }
+  if (codeInput) codeInput.addEventListener('input', function (e) {
+    state.requested_code = e.target.value;
+    state.code_free = null;
+    save();
+    clearErr('code');
+    paintCode();
+    clearTimeout(codeTimer);
+    codeTimer = setTimeout(checkCode, 500);
+  });
+
   // ---------- Mawthooq (affiliates) ----------
   $$('.ap-choice[data-maw]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -636,7 +808,7 @@
   $('#ap-wa').addEventListener('input', function (e) { state.whatsapp = e.target.value; paintWa(); save(); });
 
   // ---------- BetterMe username, checked as they type ----------
-  var userTimer = null, userAsked = '';
+  var userTimer = null, userAsked = '', userPending = null;
   function paintUser(status) {
     var out = $('#ap-user-status');
     out.className = 'ap-detect' + (status ? ' is-' + status : '');
@@ -644,16 +816,22 @@
     $('#ap-user-field').classList.toggle('is-found', status === 'found');
   }
   function checkUser() {
+    clearTimeout(userTimer);
     var u = normUser(state.app_username);
-    if (state.no_account || !userOk(u)) { paintUser(null); state.user_found = null; return; }
-    if (u === userAsked && state.user_found != null) { paintUser(state.user_found ? 'found' : 'missing'); return; }
+    if (state.no_account || !userOk(u)) { paintUser(null); state.user_found = null; return Promise.resolve(); }
+    if (u === userAsked && state.user_found != null) { paintUser(state.user_found ? 'found' : 'missing'); return Promise.resolve(); }
+    if (u === userAsked && userPending) return userPending;
     userAsked = u;
     paintUser('checking');
-    api({ action: 'username', username: u }).then(function (j) {
+    var asked = userPending = api({ action: 'username', username: u }).then(function (j) {
       if (u !== normUser(state.app_username)) return;
       if (j && j.ok && j.data) { state.user_found = !!j.data.found; paintUser(state.user_found ? 'found' : 'missing'); }
-      else { state.user_found = null; paintUser(null); }
-    }).catch(function () { state.user_found = null; paintUser(null); });
+      else { state.user_found = null; paintUser(null); userAsked = ''; }
+    }).catch(function () {
+      if (u !== normUser(state.app_username)) return;
+      state.user_found = null; paintUser(null); userAsked = '';
+    }).then(function () { if (userPending === asked) userPending = null; });
+    return asked;
   }
   function dropAt(input) {
     if (/^\s*@/.test(input.value)) { input.value = input.value.replace(/^\s*@+/, ''); }
@@ -665,9 +843,11 @@
     save();
     clearTimeout(userTimer);
     paintUser(null);
+    if (KIND === 'coach') clearErr('username');
     userTimer = setTimeout(checkUser, 550);
   });
-  $('#ap-noacc').addEventListener('change', function (e) {
+  var noAccBox = $('#ap-noacc');
+  if (noAccBox) noAccBox.addEventListener('change', function (e) {
     state.no_account = e.target.checked;
     paintNoAccount();
     clearErr('username');
@@ -675,6 +855,7 @@
     if (!state.no_account) checkUser();
   });
   function paintNoAccount() {
+    if (!noAccBox) return;
     $('#ap-user').disabled = state.no_account;
     $('#ap-user-field').classList.toggle('is-off', state.no_account);
     $('#ap-noacc-hint').hidden = !state.no_account;
@@ -693,6 +874,8 @@
   function reviewValue(name) {
     switch (name) {
       case 'name': return state.full_name.trim();
+      case 'type': return T[lang()].types[state.preferred_type] || '';
+      case 'code': return [ltr(normCode(state.requested_code))];
       case 'accounts':
         if (!state.accounts.length) return t('noAccounts');
         return state.accounts.map(function (a) {
@@ -716,7 +899,7 @@
   function paintReview() {
     var dl = $('#ap-review');
     dl.textContent = '';
-    var rows = STEPS.slice(1, QUESTIONS + 1).map(function (n) { return [n, reviewValue(n)]; });
+    var rows = flow().slice(1, questions() + 1).map(function (n) { return [n, reviewValue(n)]; });
     rows.forEach(function (r) {
       var row = el('button', 'ap-rev-row');
       row.type = 'button';
@@ -742,9 +925,10 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (current !== 'review' || sending) return;
-    for (var i = 1; i <= QUESTIONS; i++) {
-      var err = validate(STEPS[i]);
-      if (err) { backToReview = true; show(STEPS[i]); fail(STEPS[i], err); return; }
+    var f = flow();
+    for (var i = 1; i <= questions(); i++) {
+      var err = validate(f[i]);
+      if (err) { backToReview = true; show(f[i]); fail(f[i], err); return; }
     }
     var accountsOut = state.accounts.map(function (a) {
       return a.platform === 'other' ? { platform: 'other', url: a.url, followers: a.followers }
@@ -755,7 +939,7 @@
       action: 'submit',
       full_name: state.full_name.trim(),
       phone: phone,
-      app_username: state.no_account ? null : normUser(state.app_username),
+      app_username: normUser(state.app_username),
       trainees_count: parseInt(latinDigits(state.trainees_count), 10),
       mode: state.mode,
       follow_tags: state.follow_tags, follow_note: state.follow_note.trim() || null,
@@ -766,6 +950,8 @@
       company: form.elements.company.value
     } : {
       action: 'submit',
+      preferred_type: state.preferred_type,
+      requested_code: state.preferred_type === 'code' ? normCode(state.requested_code) : null,
       full_name: state.full_name.trim(),
       whatsapp: phone,
       app_username: state.no_account ? null : normUser(state.app_username),
@@ -797,11 +983,24 @@
       }
       var code = j && j.error && j.error.code || '';
       if (j && j.status === 429) out.textContent = t('sendRate');
-      else if (/^invalid_application/.test(code)) {
+      else if (KIND === 'coach' && (code === 'unknown_application_username' || code === 'invalid_application_username')) {
+        // 0146: no username, or one that is no BetterMe account
+        if (code === 'unknown_application_username') { userAsked = normUser(state.app_username); state.user_found = false; }
+        backToReview = true;
+        show('username');
+        fail('username', validate('username') || t('userMissingCoach'));
+      } else if (code === 'application_code_taken') {
+        // 0149: someone else asked for it first
+        codeAsked = normCode(state.requested_code);
+        state.code_free = false;
+        backToReview = true;
+        show('code');
+        fail('code', t('codeTaken'));
+      } else if (/^invalid_application/.test(code)) {
         var map = KIND === 'coach'
           ? { name: 'name', phone: 'whatsapp', accounts: 'accounts', followers: 'accounts', trainees: 'trainees', mode: 'mode',
             follow: 'follow', plan: 'package', username: 'username' }
-          : { name: 'name', whatsapp: 'whatsapp', accounts: 'accounts', followers: 'accounts', content: 'content',
+          : { type: 'type', code: 'code', name: 'name', whatsapp: 'whatsapp', accounts: 'accounts', followers: 'accounts', content: 'content',
             audience: 'audience', plan: 'plan', mawthooq: 'mawthooq', username: 'username' };
         var which = map[code.replace('invalid_application_', '')];
         if (which) { backToReview = true; show(which); fail(which, t('sendInvalid') + ' ' + (validate(which) || '')); }
@@ -844,6 +1043,8 @@
     $$('textarea.ap-text').forEach(function (ta) { ta.value = state[ta.name] || ''; });
     if (mawNum) mawNum.value = state.mawthooq_number;
     paintMawthooq();
+    paintType();
+    if (codeInput) { codeInput.value = state.requested_code; paintCode(); }
     if (traineesInput) traineesInput.value = state.trainees_count;
     paintMode();
     if (refInput) refInput.value = state.referral;
@@ -851,7 +1052,7 @@
     $('#ap-wa').value = state.whatsapp;
     paintWa();
     $('#ap-user').value = state.app_username;
-    $('#ap-noacc').checked = state.no_account;
+    if (noAccBox) noAccBox.checked = state.no_account;
     paintNoAccount();
     closeEditor();
     if (!state.accounts.length) openEditor(-1);
@@ -865,39 +1066,73 @@
     if (hasDraft && draft) {
       var to = draft.step;
       state = Object.assign(fresh(), draft);
+      prefill();
       draft = null;
       hasDraft = false;
       fill();
       $('#ap-resume').hidden = true;
       show(to === 'review' ? 'review' : to);
-      if (state.app_username && !state.no_account) checkUser();
+      if (state.app_username && !state.no_account && KIND !== 'coach') checkUser();
       return;
     }
-    show('name');
+    show(STEPS[1]);
   });
   $('#ap-reset').addEventListener('click', function () {
     forget();
     draft = null;
     hasDraft = false;
     state = fresh();
+    prefill();
     fill();
     $('#ap-resume').hidden = true;
     $('.ap-start-new').hidden = false;
     $('.ap-start-resume').hidden = true;
   });
 
+  // ---------- texts this file writes into the page (data-apt / data-apt-attr), in both languages ----------
+  function paintTexts() {
+    $$('[data-apt]').forEach(function (n) { n.textContent = t(n.getAttribute('data-apt')); });
+    $$('[data-apt-attr]').forEach(function (n) {
+      var pair = n.getAttribute('data-apt-attr').split(':');
+      n.setAttribute(pair[0], t(pair[1]));
+    });
+  }
+
+  // ---------- «!»: how to make a BetterMe account, in three steps ----------
+  var how = $('#ap-how'), howOpener = null;
+  function openHow(from) {
+    howOpener = from;
+    root.classList.add('hold-open');
+    how.classList.add('open');
+    $('.hold-sheet', how).focus({ preventScroll: true });
+  }
+  function closeHow() {
+    if (!how.classList.contains('open')) return;
+    root.classList.remove('hold-open');
+    how.classList.remove('open');
+    if (howOpener) howOpener.focus({ preventScroll: true });
+  }
+  if (how) {
+    $('#ap-how-open').addEventListener('click', function (e) { openHow(e.currentTarget); });
+    $$('[data-close]', how).forEach(function (n) { n.addEventListener('click', closeHow); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeHow(); });
+  }
+
   // The language button swaps the page's own text; repaint the parts written here.
   new MutationObserver(function () {
+    paintTexts();
     paintCount();
     if (editorOpen()) { setPlatform(editorPlatform); paintDetect(); paintFollowersHint(); }
     paintAccounts();
     paintWa();
     if (current === 'username') checkUser();
+    if (current === 'code') paintCode();
     if (current === 'review') paintReview();
     paintPackages();
     if (traineesInput && traineesInput.value) traineesInput.dispatchEvent(new Event('input'));
   }).observe(root, { attributes: true, attributeFilter: ['lang'] });
 
+  paintTexts();
   fill();
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   show('intro', { push: false, focus: false });

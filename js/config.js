@@ -22,25 +22,14 @@ BM.config = {
     instagram: 'https://www.instagram.com/betterme.sa/'
   },
 
-  // Public legal pages (same text as in the app). Source: docs/APP_STORE_SUBMISSION.md §1.
+  // Public legal pages, on the site itself since the move to betterme.sa (2026-12-08): one page per document at a clean
+  // path, Arabic first, #en opens the English (scripts/legal/build_site_legal.py; the same text as in the app).
   legal: {
-    privacy: {
-      ar: 'https://betterme.sa/privacy/',
-      en: 'https://betterme.sa/privacy/#en'
-    },
-    terms: {
-      ar: 'https://betterme.sa/terms/',
-      en: 'https://betterme.sa/terms/#en'
-    },
-    support: {
-      ar: 'https://betterme.sa/support/',
-      en: 'https://betterme.sa/support/#en'
-    },
-    // «شاركنا الربح» terms (version 1.0, 2026-11-02), linked from the affiliates page.
-    affiliate: {
-      ar: 'https://betterme.sa/affiliate/',
-      en: 'https://betterme.sa/affiliate/#en'
-    }
+    privacy: { ar: '/privacy/', en: '/privacy/#en' },
+    terms: { ar: '/terms/', en: '/terms/#en' },
+    support: { ar: '/support/', en: '/support/#en' },
+    // «شاركنا الربح» terms, linked from the affiliates page.
+    affiliate: { ar: '/affiliate/', en: '/affiliate/#en' }
   },
 
   // «شاركنا الربح» sign-up page (affiliate-apply.html): the public edge function that stores applications (0114).
