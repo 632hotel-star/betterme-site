@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>الشروط والسياسات · BetterMe</title>
+  <meta name="description" content="الصفحات نفسها موجودة داخل التطبيق (الإعدادات ← المساعدة والقانونية ← الشروط والسياسات).">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="color-scheme" content="light">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="BetterMe">
+  <meta property="og:title" content="الشروط والسياسات · BetterMe">
+  <meta property="og:url" content="https://betterme.sa/legal/">
+  <meta property="og:image" content="https://betterme.sa/assets/og.png">
+  <link rel="canonical" href="https://betterme.sa/legal/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <script>
+    (function () {
+      var d = document.documentElement, q = null, s = null, h = location.hash.slice(1);
+      try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+      try { s = localStorage.getItem('bm-lang'); } catch (e) {}
+      var ok = function (x) { return x === 'ar' || x === 'en'; };
+      function apply(l) {
+        d.setAttribute('data-lang', l); d.lang = l; d.dir = l === 'en' ? 'ltr' : 'rtl';
+        var b = document.getElementById(l);
+        if (b && b.getAttribute('data-title')) document.title = b.getAttribute('data-title');
+      }
+      d.className = d.className.replace('no-js', 'js');
+      apply(ok(h) ? h : ok(q) ? q : ok(s) ? s : 'ar');
+      document.addEventListener('DOMContentLoaded', function () { apply(d.getAttribute('data-lang')); });
+      document.addEventListener('click', function (e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[data-lang]') : null;
+        if (!a) return;
+        e.preventDefault();
+        var l = a.getAttribute('data-lang');
+        try { localStorage.setItem('bm-lang', l); } catch (x) {}
+        try { history.replaceState(null, '', location.pathname + (l === 'en' ? '#en' : '')); } catch (x) {}
+        apply(l);
+        window.scrollTo(0, 0);
+      });
+      window.addEventListener('hashchange', function () { var x = location.hash.slice(1); if (ok(x)) apply(x); });
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap">
+  <link rel="stylesheet" href="/css/legal.css?v=20261208a">
+</head>
+<body>
+  <div class="lg-doc" id="ar" lang="ar" dir="rtl" data-title="الشروط والسياسات · BetterMe">
+    <header class="lg-bar">
+      <a class="lg-brand" href="/" lang="en">BetterMe</a>
+      <a class="lg-switch" href="#en" hreflang="en" lang="en" data-lang="en">English</a>
+    </header>
+    <article class="lg-main">
+      <h1>الشروط والسياسات</h1>
+      <p class="lg-meta">الصفحات نفسها موجودة داخل التطبيق (الإعدادات ← المساعدة والقانونية ← الشروط والسياسات).</p>
+      <ul class="lg-list"><li><a href="/terms/">شروط الاستخدام</a></li><li><a href="/privacy/">سياسة الخصوصية</a></li><li><a href="/subscriptions/">شروط الاشتراك والفوترة</a></li><li><a href="/health/">إخلاء المسؤولية الصحية</a></li><li><a href="/ai/">إشعار ميزات الذكاء الاصطناعي</a></li><li><a href="/data-rights/">حقوقك في بياناتك</a></li><li><a href="/support/">الدعم والتواصل</a></li><li><a href="/affiliate/">شروط وخصوصية «شاركنا الربح»</a></li></ul>
+    </article>
+    <footer class="lg-foot">
+      <p class="lg-small"><a href="/">الصفحة الرئيسية</a> · <span lang="en">BetterMe</span></p>
+    </footer>
+  </div>
+  <div class="lg-doc" id="en" lang="en" dir="ltr" data-title="Legal &amp; policies · BetterMe">
+    <header class="lg-bar">
+      <a class="lg-brand" href="/?lang=en" lang="en">BetterMe</a>
+      <a class="lg-switch" href="#ar" hreflang="ar" lang="ar" data-lang="ar">العربية</a>
+    </header>
+    <article class="lg-main">
+      <h1>Legal &amp; policies</h1>
+      <p class="lg-meta">The same pages are available inside the app (Settings → Help &amp; legal → Legal &amp; policies).</p>
+      <ul class="lg-list"><li><a href="/terms/#en">Terms of Use</a></li><li><a href="/privacy/#en">Privacy Policy</a></li><li><a href="/subscriptions/#en">Subscription &amp; billing terms</a></li><li><a href="/health/#en">Health &amp; fitness disclaimer</a></li><li><a href="/ai/#en">AI features notice</a></li><li><a href="/data-rights/#en">Your data rights</a></li><li><a href="/support/#en">Support &amp; contact</a></li><li><a href="/affiliate/#en">Share the profit: terms &amp; privacy</a></li></ul>
+    </article>
+    <footer class="lg-foot">
+      <p class="lg-small"><a href="/?lang=en">Home</a> · <span lang="en">BetterMe</span></p>
+    </footer>
+  </div>
+</body>
+</html>
