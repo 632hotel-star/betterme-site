@@ -25,21 +25,21 @@ BM.config = {
   // Public legal pages (same text as in the app). Source: docs/APP_STORE_SUBMISSION.md §1.
   legal: {
     privacy: {
-      ar: 'https://zlmxdgavlbvsznsueemi.supabase.co/storage/v1/object/public/legal/ar/privacy.txt',
-      en: 'https://zlmxdgavlbvsznsueemi.supabase.co/storage/v1/object/public/legal/en/privacy.txt'
+      ar: 'https://betterme.sa/privacy/',
+      en: 'https://betterme.sa/privacy/#en'
     },
     terms: {
-      ar: 'https://zlmxdgavlbvsznsueemi.supabase.co/storage/v1/object/public/legal/ar/terms.txt',
-      en: 'https://zlmxdgavlbvsznsueemi.supabase.co/storage/v1/object/public/legal/en/terms.txt'
+      ar: 'https://betterme.sa/terms/',
+      en: 'https://betterme.sa/terms/#en'
     },
     support: {
-      ar: 'https://zlmxdgavlbvsznsueemi.supabase.co/storage/v1/object/public/legal/ar/support.txt',
-      en: 'https://zlmxdgavlbvsznsueemi.supabase.co/storage/v1/object/public/legal/en/support.txt'
+      ar: 'https://betterme.sa/support/',
+      en: 'https://betterme.sa/support/#en'
     },
     // «شاركنا الربح» terms (version 1.0, 2026-11-02), linked from the affiliates page.
     affiliate: {
-      ar: 'https://zlmxdgavlbvsznsueemi.supabase.co/storage/v1/object/public/legal/ar/affiliate.txt',
-      en: 'https://zlmxdgavlbvsznsueemi.supabase.co/storage/v1/object/public/legal/en/affiliate.txt'
+      ar: 'https://betterme.sa/affiliate/',
+      en: 'https://betterme.sa/affiliate/#en'
     }
   },
 
