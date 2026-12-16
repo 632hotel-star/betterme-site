@@ -69,7 +69,7 @@
 .rest-split .lead .n { font-family: var(--font-num); font-weight: 800; color: var(--ink); }
 
 /* The AI coach: three phones, then what it does for you (the side phones are cut by the section, as on the hero). */
-.chapter.coach { overflow: hidden; }
+.chapter.coach { overflow: hidden; overflow: clip; } /* clip: the side phones cut, and Apollo can stay in view (sticky) */
 .ai-trio { height: clamp(500px, 134vw, 820px); margin-top: clamp(64px, 16vw, 120px); margin-bottom: clamp(40px, 10vw, 72px); }
 .ai-asks { display: grid; gap: 18px; max-width: 34ch; margin: 8px auto 0; text-align: center; }
 .ai-asks li { font-size: clamp(18px, 2vw, 21px); line-height: 1.45; font-weight: 700; color: var(--ink-2); }
@@ -167,3 +167,58 @@
   .w-s { animation: none !important; }
   .w-s:first-child { opacity: 1; }
 }
+
+/* ---------- Apollo (owner 2026-12-08, story 2026-12-16) ----------
+   The three phones stay as they were; under them Apollo as the app's subscription page shows him («راجع تصميم صفحة
+   الاشتراك… بس برضو يكون في موك اب»): big, waving, then at work while what you ask comes in one by one, his answer from
+   your numbers (a blue bubble on his side) or the card he does («تم ✓»), glad when it's done. js/apollo-chat.js plays it
+   once on screen; without it (or with Reduce Motion) everything simply shows, Apollo glad. The site's light look of the
+   app's dark scene. Wide screens: Apollo beside the chat. */
+.ap-story { display: grid; justify-items: center; gap: 6px; max-width: 520px; margin: 0 auto; }
+.ap-hero { margin: 0; }
+.ap-hero-img { display: block; width: clamp(150px, 42vw, 190px); height: auto; filter: drop-shadow(0 18px 18px rgba(10, 20, 40, 0.14)); }
+.ap-chat { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 22px; }
+.ap-ex { display: grid; gap: 8px; }
+.ap-ex-t { margin: 0 0 2px; font-size: 17px; font-weight: 800; line-height: 1.35; color: var(--ink); }
+.ap-you, .ap-he { margin: 0; width: fit-content; max-width: 86%; padding: 11px 16px; font-size: 16px; font-weight: 600; line-height: 1.5; border-radius: 20px; }
+/* yours on the far side, his on his own (as in the app) */
+.ap-you { margin-inline-start: auto; background: #eceef3; color: var(--ink); }
+.ap-he { margin-inline-end: auto; background: rgba(0, 96, 240, 0.08); box-shadow: inset 0 0 0 1px rgba(0, 96, 240, 0.28); color: var(--ink); }
+.ap-do {
+  display: flex; align-items: center; gap: 12px; padding: 9px 10px 9px 12px; border-radius: 18px;
+  background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.07), 0 8px 22px rgba(10, 20, 40, 0.07);
+}
+[dir="rtl"] .ap-do { padding: 9px 12px 9px 10px; }
+.ap-do b { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; color: var(--ink); }
+.ap-do-ico { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; }
+.ap-do-ico svg { width: 18px; height: 18px; }
+.ap-do-ico.food { background: rgba(0, 122, 255, 0.12); color: #0a7aff; }
+.ap-do-ico.train { background: rgba(255, 122, 0, 0.13); color: #f27200; }
+.ap-done {
+  flex: none; display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 12px; border-radius: 999px;
+  background: var(--accent); color: #fff; font-size: 14px; font-weight: 700; transition: background 0.3s var(--ease), opacity 0.3s;
+}
+.ap-done svg { width: 12px; height: 12px; }
+/* playing (js): each line rises in when its turn comes; a card's «تم» lights up a moment after */
+.ap-wait .ap-ex-t, .ap-wait .ap-you, .ap-wait .ap-he, .ap-wait .ap-do { opacity: 0; transform: translateY(10px); }
+.ap-wait .on { opacity: 1; transform: none; transition: opacity 0.45s var(--ease), transform 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.15); }
+.ap-wait .ap-do:not(.done) .ap-done { background: rgba(0, 96, 240, 0.35); }
+.ap-wait .ap-do:not(.done) .ap-done svg { opacity: 0; }
+.ap-hero-img { transition: opacity 0.3s var(--ease); }
+.ap-hero-img.swap { opacity: 0; }
+@media (min-width: 900px) {
+  .ap-story { grid-template-columns: 300px minmax(0, 520px); justify-content: center; align-items: start; column-gap: 56px; max-width: none; }
+  .ap-hero { position: sticky; top: 110px; }
+  .ap-hero-img { width: 280px; }
+  .ap-ex-t { font-size: 19px; }
+  .ap-you, .ap-he, .ap-do b { font-size: 17px; }
+}
+
+/* ---------- Community (1.0.7, owner 2026-12-16): «منشورات المجتمع» on two phones side by side, meals and programs ---------- */
+.duo { display: flex; justify-content: center; align-items: flex-start; gap: clamp(4px, 2vw, 20px); }
+.duo .tilt { perspective: 1500px; }
+.duo-phone { --w: min(44vw, 210px); }
+.duo-a .iph { transform: rotateX(6deg) rotateY(12deg) rotateZ(-1.5deg); }
+.duo-b .iph { transform: rotateX(6deg) rotateY(-12deg) rotateZ(1.5deg); }
+.duo-b { margin-top: clamp(30px, 9vw, 60px); }
+@media (min-width: 900px) { .duo-phone { --w: 230px; } }
