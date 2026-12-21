@@ -70,7 +70,10 @@
       sendRate: 'أرسلت طلبات كثيرة اليوم من هذا الجهاز. جرّب بكرة.',
       sendNet: 'ما قدرنا نرسل الحين. تأكد من الإنترنت وجرّب مرة ثانية.',
       sendServer: 'صار خطأ من عندنا. جرّب بعد شوي.', sendInvalid: 'فيه جواب يحتاج تعديل:',
-      sending: 'نرسل…', doneWa: 'لما نقبلك يوصلك إشعار في تطبيق BetterMe، وبعدها تواصل معنا على {wa}',
+      sending: 'نرسل…', doneWa: 'لما نقبلك يوصلك إشعار في تطبيق BetterMe.',
+      // the done page's WhatsApp button (owner 2026-12-21: no number on the page) and the message it opens with, his words
+      doneChat: 'تواصل معنا على الواتساب',
+      chat: { affiliate: 'أنا سجلت معكم في التسويق بالعمولة، حاب أسأل وش صار على طلبي', coach: 'أنا سجلت معكم كمدرب، حاب أسأل وش صار على طلبي' },
       ph: { snapchat: 'يوزر السناب', tiktok: 'username', instagram: 'username', x: 'username', youtube: 'اسم القناة بعد @', other: 'https://' },
       p: { snapchat: 'سناب', tiktok: 'تيك توك', instagram: 'انستقرام', x: 'X', youtube: 'يوتيوب', other: 'موقع آخر' },
       k: 'ألف', m: 'مليون'
@@ -112,7 +115,9 @@
       sendRate: 'Too many applications from this device today. Try again tomorrow.',
       sendNet: 'We couldn’t send it right now. Check your connection and try again.',
       sendServer: 'Something went wrong on our side. Try again in a moment.', sendInvalid: 'One answer needs a fix:',
-      sending: 'Sending…', doneWa: 'Once we accept you, BetterMe sends you a notification; then message us on {wa}',
+      sending: 'Sending…', doneWa: 'Once we accept you, BetterMe sends you a notification.',
+      doneChat: 'Message us on WhatsApp',
+      chat: { affiliate: 'I signed up for your affiliate program, and I’d like to ask what happened with my application', coach: 'I signed up as a coach, and I’d like to ask what happened with my application' },
       ph: { snapchat: 'Snapchat username', tiktok: 'username', instagram: 'username', x: 'username', youtube: 'channel handle after @', other: 'https://' },
       p: { snapchat: 'Snapchat', tiktok: 'TikTok', instagram: 'Instagram', x: 'X', youtube: 'YouTube', other: 'other site' },
       k: 'K', m: 'M'
@@ -973,10 +978,6 @@
       if (j && j.ok) {
         forget();
         $('#ap-done-dup').hidden = !(j.data && j.data.duplicate);
-        var w = $('#ap-done-wa');
-        w.textContent = '';
-        var parts = t('doneWa', { wa: '\u0000' }).split('\u0000');
-        w.append(parts[0], ltr(prettyWa(phone)), parts[1] || '');
         state.step = 'done';
         show('done');
         return;
@@ -1096,6 +1097,9 @@
       var pair = n.getAttribute('data-apt-attr').split(':');
       n.setAttribute(pair[0], t(pair[1]));
     });
+    // Our WhatsApp (config.whatsapp), never the number the applicant wrote.
+    var chat = $('#ap-done-chat');
+    if (chat) chat.href = 'https://wa.me/' + cfg.whatsapp + '?text=' + encodeURIComponent(T[lang()].chat[KIND]);
   }
 
   // ---------- «!»: how to make a BetterMe account, in three steps ----------
