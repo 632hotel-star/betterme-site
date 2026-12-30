@@ -2,7 +2,7 @@
   'use strict';
   var FZ = window.FZ, root = document.documentElement, cfg = FZ.config;
   function all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
-  FZ.base = ''; FZ.look = 'ink';
+  FZ.base = ''; FZ.look = 'pearl';   // the one he wears on this page until a visitor picks another
 
   // ---------- language ----------
   // Arabic is the page's own text; it is kept the first time so we can come back to it.
@@ -26,8 +26,7 @@
     speak(l); FZ.measure(); FZ.relayout();
   });
 
-  // ---------- prices and the store link, from config.js ----------
-  all('.js-price').forEach(function (el) { el.textContent = String(cfg.price[el.getAttribute('data-plan')]); });
+  // ---------- the store link, from config.js ----------
   if (cfg.appStoreUrl) all('.js-soon').forEach(function (el) {
     var a = document.createElement('a'), i = document.createElement('img');
     a.className = 'badge js-store'; a.href = cfg.appStoreUrl; i.width = 250; i.height = 83;
@@ -58,52 +57,66 @@
 
   // ---------- the scenes, and the scroll ----------
   speak(lang());
-  FZ.startScenes();
+  // Nothing is measured before the page has its styles. On a first visit the font can be slow, and Safari on iPhone runs
+  // this code before it has applied any stylesheet: Fizz was then sized for a page without a design and came out squeezed.
+  function styled() { return getComputedStyle(root).getPropertyValue('--ink') !== ''; }
+  var begun = false;
+  function begin() { if (!begun) { begun = true; clearInterval(asking); start(); } }
+  function ask() { if (styled()) begin(); }
+  var asking = setInterval(ask, 40);
+  all('link[rel="stylesheet"]').forEach(function (l) { l.addEventListener('load', ask); l.addEventListener('error', ask); });
+  window.addEventListener('load', function () { setTimeout(begin, 0); });
+  ask();
 
-  // Three taps wake him, as on the first page of the app.
-  var hero = FZ.scene('wake'), taps = 0, rest = 0;
-  hero.onPoke = function () {
-    if (hero.p > 0.1 || hero.startled || ++taps < 3) return;
-    taps = 0; hero.startled = true; FZ.alarm('tap', true);
-    clearTimeout(rest); rest = setTimeout(function () { hero.startled = false; FZ.alarm('tap', false); }, 2300);
-  };
+  function start() {
+    FZ.startScenes();
 
-  // Sirens: a tap plays a sample of the real sound, another tap stops it.
-  var siren = FZ.scene('sirens'), keys = all('.siren'), sound = null, playing = null;
-  function hush() {
-    if (sound) { sound.pause(); sound = null; }
-    playing = null; siren.loud = false; FZ.alarm('siren', false); keys.forEach(function (k) { k.setAttribute('aria-pressed', 'false'); });
-    if (FZ.calm()) FZ.redraw();
-  }
-  keys.forEach(function (k) {
-    k.addEventListener('click', function () {
-      var name = k.getAttribute('data-siren'), same = playing === name;
-      hush();
-      if (same) return;
-      playing = name; sound = new Audio('assets/sounds/' + name + '.mp3'); sound.addEventListener('ended', hush);
-      siren.loud = true; FZ.alarm('siren', true); k.setAttribute('aria-pressed', 'true');
+    // Three taps wake him, as on the first page of the app.
+    var hero = FZ.scene('wake'), taps = 0, rest = 0;
+    hero.onPoke = function () {
+      if (hero.p > 0.1 || hero.startled || ++taps < 3) return;
+      taps = 0; hero.startled = true; FZ.alarm('tap', true);
+      clearTimeout(rest); rest = setTimeout(function () { hero.startled = false; FZ.alarm('tap', false); }, 2300);
+    };
+
+    // Sirens: a tap plays a sample of the real sound, another tap stops it.
+    var siren = FZ.scene('sirens'), keys = all('.siren'), sound = null, playing = null;
+    function hush() {
+      if (sound) { sound.pause(); sound = null; }
+      playing = null; siren.loud = false; FZ.alarm('siren', false); keys.forEach(function (k) { k.setAttribute('aria-pressed', 'false'); });
       if (FZ.calm()) FZ.redraw();
-      var p = sound.play(); if (p && p.catch) p.catch(function () { if (playing === name) hush(); });
+    }
+    keys.forEach(function (k) {
+      k.addEventListener('click', function () {
+        var name = k.getAttribute('data-siren'), same = playing === name;
+        hush();
+        if (same) return;
+        playing = name; sound = new Audio('assets/sounds/' + name + '.mp3'); sound.addEventListener('ended', hush);
+        siren.loud = true; FZ.alarm('siren', true); k.setAttribute('aria-pressed', 'true');
+        if (FZ.calm()) FZ.redraw();
+        var p = sound.play(); if (p && p.catch) p.catch(function () { if (playing === name) hush(); });
+      });
     });
-  });
-  document.addEventListener('visibilitychange', function () { if (document.hidden && playing) hush(); });
-  if ('IntersectionObserver' in window) new IntersectionObserver(function (l) { if (!l[0].isIntersecting && playing) hush(); }).observe(document.querySelector('.sirens'));
+    document.addEventListener('visibilitychange', function () { if (document.hidden && playing) hush(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (l) { if (!l[0].isIntersecting && playing) hush(); }).observe(document.querySelector('.sirens'));
 
-  // Looks: they are poured one after another with the scroll, until one is picked. Then the whole page wears it.
-  var looks = FZ.scene('looks'), swatches = all('.swatch'), picked = false;
-  function mark(look) { swatches.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-look') === look)); }); document.querySelector('.looks').setAttribute('data-look', look); }
-  FZ.showLook = function (i) { if (!picked) { looks.engine.wear(FZ.LOOKS[i]); mark(FZ.LOOKS[i]); } };
-  swatches.forEach(function (b) {
-    b.addEventListener('click', function () { picked = true; var l = b.getAttribute('data-look'); root.setAttribute('data-look', l); mark(l); FZ.wear(l); });
-  });
+    // Looks: the others are poured one after another with the scroll and he ends as Pearl again, until one is picked.
+    // Then the whole page wears it.
+    var PASS = ['pearl', 'ink', 'rose', 'gold', 'pearl'];
+    var looks = FZ.scene('looks'), swatches = all('.swatch'), picked = false;
+    function mark(look) { swatches.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-look') === look)); }); document.querySelector('.looks').setAttribute('data-look', look); }
+    FZ.showLook = function (i) { if (!picked) { looks.engine.wear(PASS[i]); mark(PASS[i]); } };
+    swatches.forEach(function (b) {
+      b.addEventListener('click', function () { picked = true; var l = b.getAttribute('data-look'); root.setAttribute('data-look', l); mark(l); FZ.wear(l); });
+    });
 
-  FZ.startMotion();
+    FZ.startMotion();
 
-  var width = window.innerWidth, timer = 0;
-  window.addEventListener('resize', function () {
-    clearTimeout(timer);
-    timer = setTimeout(function () { FZ.measure(); if (Math.abs(window.innerWidth - width) > 1) { width = window.innerWidth; FZ.relayout(); } }, 120);
-  });
-  // The words inside the scenes need the page's font.
-  if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('700 16px Almarai', 'غفوة'), document.fonts.load('400 16px Almarai', 'أحد'), document.fonts.ready]).then(function () { FZ.scenes.forEach(function (s) { s.pieces = {}; }); FZ.redraw(); FZ.relayout(); }, function () {});
+    // Anything that changes the length of the page (a late font, a turned phone) moves the points the motion follows.
+    var waiting = 0, again = function () { if (!waiting) waiting = requestAnimationFrame(function () { waiting = 0; FZ.relayout(); }); };
+    if ('ResizeObserver' in window) new ResizeObserver(again).observe(document.querySelector('main'));
+    else window.addEventListener('resize', function () { FZ.measure(); again(); });
+    // The words inside the scenes need the page's font.
+    if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('700 16px Almarai', 'غفوة'), document.fonts.load('400 16px Almarai', 'أحد'), document.fonts.ready]).then(function () { FZ.scenes.forEach(function (s) { s.pieces = {}; }); FZ.redraw(); FZ.relayout(); }, function () {});
+  }
 })();

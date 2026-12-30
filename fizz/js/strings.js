@@ -18,9 +18,8 @@ FZ.english = {
   'sirens.hint': 'Tap one and listen',
   's.ambulance': 'Ambulance', 's.twinbell': 'Brass bell', 's.evacuate': 'Evacuate', 's.airraid': 'Air raid', 's.klaxon': 'Submarine', 's.smoke': 'Fire',
   'looks.1': 'Pick his look.', 'looks.2': 'The icon changes too.',
-  'price.1': 'First morning’s on us.', 'price.2': 'After that, pick a plan.',
-  'price.month': 'Monthly', 'price.year': 'Yearly', 'price.each.month': 'a month', 'price.each.year': 'a year', 'price.sar': 'SAR',
-  'price.fine': 'For iPhone with iOS 26.1 or later.',
+  'get.1': 'First morning’s on us.', 'get.2': 'No card, no subscription.',
+  'get.fine': 'For iPhone with iOS 26.1 or later.',
   'foot.privacy': 'Privacy', 'foot.support': 'Support',
   'hold.title': 'Get the app in two steps', 'hold.why': 'TikTok won’t open the App Store with a normal tap.',
   'hold.1': 'Press and hold the black button', 'hold.2': 'Tap “Open Link”', 'hold.btn': 'Hold here', 'hold.close': 'Close'

@@ -379,6 +379,8 @@
     if (this.kind === 'week') this.room = [max(280, min(400, iw / ih * 230)), 230];
     this.k = min(iw / this.room[0], ih / this.room[1]); this.dpr = dpr; this.px = this.k * dpr; this.w = w; this.h = h;
     this.x = (w - this.room[0] * this.k) / 2; this.y = pad[0] + (ih - this.room[1] * this.k) * (this.el.hasAttribute('data-low') ? 1 : 0.5);
+    // the picture keeps the size it was drawn at: if its place changes it is drawn again, never stretched
+    this.canvas.style.width = w + 'px'; this.canvas.style.height = h + 'px';
     var cw = Math.round(w * dpr), ch = Math.round(h * dpr);
     if (this.canvas.width !== cw || this.canvas.height !== ch) { this.canvas.width = cw; this.canvas.height = ch; this.pieces = {}; }
   };
@@ -440,6 +442,16 @@
     FZ.canPaint();
     document.querySelectorAll('[data-scene]').forEach(function (el, i) { var s = new Scene(el); s.turn = i; scenes.push(s); touch(s); });
     FZ.measure();
+    // Each scene watches its own place and is measured again the moment it changes, before the eye can see it: styles or
+    // the font arriving late (Safari on a first visit), a turned phone, another language.
+    if ('ResizeObserver' in window) {
+      var watch = new ResizeObserver(function (list) {
+        var moved = scenes.filter(function (s) { return list.some(function (e) { return e.target === s.el; }) && (s.el.clientWidth !== s.w || s.el.clientHeight !== s.h); });
+        moved.forEach(function (s) { s.measure(); });
+        draw(moved, performance.now() / 1000);
+      });
+      scenes.forEach(function (s) { watch.observe(s.el); });
+    }
     if (FZ.calm()) return;
     var seen = new IntersectionObserver(function (list) {
       list.forEach(function (e) { scenes.forEach(function (s) { if (s.el === e.target) s.on = e.isIntersecting; }); });

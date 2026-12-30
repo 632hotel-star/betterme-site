@@ -71,7 +71,7 @@
     var card = document.querySelector('.cell-week'), week = FZ.scene('week');
     track(function (vh) { return clamp((vh * 0.78 - card.getBoundingClientRect().top) / (vh * 0.62)); }, function (p) { week.goal = p; });
     var looks = document.querySelector('.looks .stage');
-    track(function (vh) { return clamp((vh * 0.62 - looks.getBoundingClientRect().top) / (vh * 0.62)); }, function (p) { FZ.showLook(Math.min(3, Math.floor(p * 4.2))); });
+    track(function (vh) { return clamp((vh * 0.62 - looks.getBoundingClientRect().top) / (vh * 0.62)); }, function (p) { FZ.showLook(Math.min(4, Math.floor(p * 5.2))); });
   }
 
   FZ.onLayout = [];
