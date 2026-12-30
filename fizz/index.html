@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="no-js" data-look="ink">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>فزز - fizz · منبه ما يسكت إلا وأنت قايم</title>
+  <meta name="description" content="منبه للآيفون ما يسكت إلا إذا خلصت المهمة. أول صحوة علينا.">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="color-scheme" content="light">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="فزز - fizz">
+  <meta property="og:title" content="ما راح تفوت موعد بعد اليوم">
+  <meta property="og:description" content="منبه للآيفون ما يسكت إلا إذا خلصت المهمة.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- address:start (written by tools/set-address.mjs) -->
+  <link rel="canonical" href="https://betterme.sa/fizz/">
+  <link rel="alternate" hreflang="ar" href="https://betterme.sa/fizz/">
+  <link rel="alternate" hreflang="en" href="https://betterme.sa/fizz/?lang=en">
+  <meta property="og:url" content="https://betterme.sa/fizz/">
+  <meta property="og:image" content="https://betterme.sa/fizz/assets/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <!-- address:end -->
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <script>
+    // Language and motion before the first paint, so nothing flashes.
+    (function () {
+      var d = document.documentElement, q = null, s = null;
+      try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+      try { s = localStorage.getItem('fizz-lang'); } catch (e) {}
+      var l = q === 'en' || q === 'ar' ? q : s === 'en' || s === 'ar' ? s : 'ar';
+      d.className = 'js';
+      try { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion'); } catch (e) {}
+      if (l === 'en') { d.lang = 'en'; d.dir = 'ltr'; d.classList.add('i18n-pending'); setTimeout(function () { d.classList.remove('i18n-pending'); }, 2500); }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap">
+  <link rel="stylesheet" href="css/site.css?v=20261230a">
+  <script defer src="js/config.js?v=20261230a"></script>
+  <script defer src="js/strings.js?v=20261230a"></script>
+  <script defer src="js/fizz.js?v=20261230a"></script>
+  <script defer src="js/motion.js?v=20261230a"></script>
+  <script defer src="js/scenes.js?v=20261230a"></script>
+  <script defer src="js/main.js?v=20261230a"></script>
+</head>
+<body>
+  <a class="skip" href="#ways" data-i18n="skip">انتقل للمحتوى</a>
+  <div class="edge" aria-hidden="true"></div>
+
+  <main>
+    <!-- Asleep, then 6:30, then the snooze goes in the bin: one pinned scene that follows the scroll. -->
+    <section class="wake">
+      <div class="wake-pin">
+        <button class="lang" id="lang" type="button" lang="en">English</button>
+        <div class="bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="wake-words">
+          <div class="hero-copy">
+            <p class="brand" data-i18n="brand">فزز - fizz</p>
+            <h1><span class="line" data-i18n="hero.1">ما راح تفوت موعد</span> <span class="line" data-i18n="hero.2">بعد اليوم.</span></h1>
+            <p class="lead" data-i18n="hero.lead">منبه ما يسكت إلا وأنت قايم.</p>
+            <p class="cta"><span class="btn js-soon" data-i18n="soon">قريبًا في App Store</span></p>
+          </div>
+          <p class="clock" aria-hidden="true"><b>6:29</b></p>
+          <h2 class="title snooze-words"><span class="line" data-i18n="snooze.1">الغفوة؟</span> <span class="line soft" data-i18n="snooze.2">خلاص، من الماضي.</span></h2>
+        </div>
+        <div class="wake-scene" data-scene="wake" data-low><noscript><img src="assets/still/sleeping.webp" alt="Fizz" width="570" height="510"></noscript></div>
+      </div>
+    </section>
+
+    <section class="chapter ways" id="ways">
+      <div class="wrap">
+        <h2 class="title" data-rise="50"><span class="line" data-i18n="ways.1">6 طرق تصحّيك.</span> <span class="line soft" data-i18n="ways.2">كل وحدة تقوّمك غصب.</span></h2>
+        <ul class="wall">
+          <li class="tile" style="--light:132,224,184" data-rise="90" data-grow><div class="scene" data-scene="walk" data-half data-pad="10 6 46"></div><p data-i18n="m.walk">30 خطوة</p></li>
+          <li class="tile" style="--light:114,198,247" data-rise="90" data-grow data-late="1"><div class="scene" data-scene="sink" data-half data-pad="10 6 46"></div><p data-i18n="m.sink">صوّر المغسلة</p></li>
+          <li class="tile" style="--light:143,180,255" data-rise="90" data-grow data-late="2"><div class="scene" data-scene="shake" data-half data-pad="10 6 46"></div><p data-i18n="m.shake">رجّني 50 مرة</p></li>
+          <li class="tile" style="--light:255,163,184" data-rise="90" data-grow><div class="scene" data-scene="pushup" data-half data-pad="10 6 46"></div><p data-i18n="m.pushup">3 بوش أب</p></li>
+          <li class="tile" style="--light:185,160,250" data-rise="90" data-grow data-late="1"><div class="scene" data-scene="math" data-half data-pad="10 6 46"></div><p data-i18n="m.math">3 معادلات</p></li>
+          <li class="tile" style="--light:255,217,138" data-rise="90" data-grow data-late="2"><div class="scene" data-scene="copy" data-half data-pad="10 6 46"></div><p data-i18n="m.copy">قلّد Fizz</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="chapter tint plan">
+      <div class="wrap">
+        <h2 class="title" data-rise="50"><span class="line" data-i18n="week.1">رتّب أسبوعك مرة.</span> <span class="line soft" data-i18n="week.2">ويتكرر لحاله.</span></h2>
+        <div class="bento">
+          <div class="cell cell-week" data-rise="80" data-grow><p class="cap"><b data-i18n="week.cap">كل يوم</b> <span data-i18n="week.cap2">له وقته.</span></p><div class="scene" data-scene="week" data-pad="56 10 14"></div></div>
+          <div class="cell cell-days" data-rise="80" data-grow data-late="1"><p class="cap"><b data-i18n="days.cap">أيامك المهمة</b> <span data-i18n="days.cap2">بتاريخها.</span></p><div class="scene" data-scene="days" data-pad="56 10 14"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter sirens">
+      <div class="wrap">
+        <h2 class="title" data-rise="50"><span class="line" data-i18n="sirens.1">6 أصوات طوارئ.</span> <span class="line soft" data-i18n="sirens.2">ترن حتى على الصامت.</span></h2>
+        <div class="stage" data-rise="70"><div class="scene" data-scene="sirens"></div></div>
+        <p class="hint" data-i18n="sirens.hint">المس واحد واسمع</p>
+        <div class="keys" data-rise="40">
+          <button class="siren" type="button" data-siren="ambulance" aria-pressed="false" data-i18n="s.ambulance">إسعاف</button>
+          <button class="siren" type="button" data-siren="twinbell" aria-pressed="false" data-i18n="s.twinbell">جرس نحاسي</button>
+          <button class="siren" type="button" data-siren="evacuate" aria-pressed="false" data-i18n="s.evacuate">إخلاء فوري</button>
+          <button class="siren" type="button" data-siren="airraid" aria-pressed="false" data-i18n="s.airraid">صفارة غارة</button>
+          <button class="siren" type="button" data-siren="klaxon" aria-pressed="false" data-i18n="s.klaxon">غواصة</button>
+          <button class="siren" type="button" data-siren="smoke" aria-pressed="false" data-i18n="s.smoke">حريق</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter looks" data-look="ink">
+      <div class="wrap">
+        <h2 class="title" data-rise="50"><span class="line" data-i18n="looks.1">اختر شكله.</span> <span class="line soft" data-i18n="looks.2">والأيقونة تتغير معه.</span></h2>
+        <div class="stage" data-rise="70"><div class="scene" data-scene="looks"></div></div>
+        <div class="swatches" lang="en">
+          <button class="swatch" type="button" data-look="ink" aria-pressed="true"><img src="assets/icon-ink.webp" alt="" width="128" height="128" loading="lazy">Ink</button>
+          <button class="swatch" type="button" data-look="pearl" aria-pressed="false"><img src="assets/icon-pearl.webp" alt="" width="128" height="128" loading="lazy">Pearl</button>
+          <button class="swatch" type="button" data-look="rose" aria-pressed="false"><img src="assets/icon-rose.webp" alt="" width="128" height="128" loading="lazy">Rose</button>
+          <button class="swatch" type="button" data-look="gold" aria-pressed="false"><img src="assets/icon-gold.webp" alt="" width="128" height="128" loading="lazy">Gold</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter tint price">
+      <div class="wrap">
+        <h2 class="title" data-rise="50"><span class="line" data-i18n="price.1">أول صحوة علينا.</span> <span class="line soft" data-i18n="price.2">وبعدها تختار باقتك.</span></h2>
+        <div class="plans" data-rise="60">
+          <div class="plan-card on"><span class="kind" data-i18n="price.year">سنوي</span><span class="sum"><b class="js-price" data-plan="yearly">49</b> <span data-i18n="price.sar">ريال</span></span><span class="each" data-i18n="price.each.year">كل سنة</span></div>
+          <div class="plan-card"><span class="kind" data-i18n="price.month">شهري</span><span class="sum"><b class="js-price" data-plan="monthly">8</b> <span data-i18n="price.sar">ريال</span></span><span class="each" data-i18n="price.each.month">كل شهر</span></div>
+        </div>
+        <div class="buy"><div class="pointer" data-scene="point"></div><p class="cta"><span class="btn js-soon" data-i18n="soon">قريبًا في App Store</span></p></div>
+        <p class="fine" data-i18n="price.fine">للآيفون بنظام iOS 26.1 أو أحدث.</p>
+      </div>
+      <footer class="foot wrap">
+        <a class="js-page" data-page="privacy" href="privacy/" data-i18n="foot.privacy">الخصوصية</a>
+        <a class="js-page" data-page="support" href="support/" data-i18n="foot.support">الدعم</a>
+      </footer>
+    </section>
+  </main>
+
+  <!-- TikTok on an iPhone: its browser refuses App Store links from a tap, but a long press works. -->
+  <div class="hold" id="hold" hidden>
+    <div class="hold-shade" data-close></div>
+    <div class="hold-sheet" role="dialog" aria-modal="true" aria-labelledby="hold-title" tabindex="-1">
+      <img src="assets/icon-ink.webp" alt="" width="128" height="128" loading="lazy">
+      <h2 id="hold-title" data-i18n="hold.title">حمّل التطبيق بخطوتين</h2>
+      <p data-i18n="hold.why">تيك توك ما يفتح App Store بضغطة عادية.</p>
+      <ol><li data-i18n="hold.1">علّق إصبعك على الزر الأسود</li><li data-i18n="hold.2">اضغط «فتح الرابط» أو Open Link</li></ol>
+      <a class="btn hold-link" data-i18n="hold.btn">علّق هنا</a>
+      <button type="button" class="hold-close" data-close data-i18n="hold.close">إغلاق</button>
+    </div>
+  </div>
+</body>
+</html>
