@@ -1,0 +1,29 @@
+/* The two plain pages, privacy/ and support/, in the site's look. Each holds its Arabic (#ar) and its English (#en). */
+:root { --ink: #141318; --ink-2: #57545d; --field: #f5f4f3; --line: #e7e5e2; --font: "Almarai", -apple-system, system-ui, sans-serif; --font-en: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; color-scheme: light; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: var(--ink-2); font: 400 18px/1.75 var(--font); -webkit-font-smoothing: antialiased; }
+[lang="ar"] { font-family: var(--font); }
+[lang="en"] { font-family: var(--font-en); }
+.doc[lang="en"] { line-height: 1.55; letter-spacing: -0.01em; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+/* without JavaScript the Arabic shows, and the English when the address ends in #en */
+html:not(.js) #en { display: none; }
+html:not(.js) #en:target { display: block; }
+html:not(.js) body:has(#en:target) #ar { display: none; }
+html.js[lang="ar"] #en, html.js[lang="en"] #ar { display: none; }
+.doc { max-width: 680px; margin-inline: auto; padding: 0 22px; }
+.bar { display: flex; align-items: center; justify-content: space-between; padding-block: calc(env(safe-area-inset-top) + 16px) 12px; }
+.home { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; color: var(--ink); text-decoration: none; }
+.home img { width: 38px; height: 38px; border-radius: 23%; box-shadow: 0 0 0 1px var(--line); }
+.switch { padding: 10px 15px; border-radius: 999px; background: var(--field); color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1; text-decoration: none; }
+h1 { margin: 34px 0 8px; font-size: clamp(38px, 9vw, 54px); font-weight: 800; line-height: 1.15; color: var(--ink); }
+.doc[lang="en"] h1 { letter-spacing: -0.03em; }
+h2 { margin: 34px 0 4px; font-size: 22px; font-weight: 700; line-height: 1.4; color: var(--ink); }
+p { margin: 0; }
+.date { font-size: 15px; }
+.mail { display: inline-flex; align-items: center; min-height: 56px; margin-top: 18px; padding: 0 28px; border-radius: 999px; background: var(--ink); color: #fff; font: 600 18px/1 var(--font-en); text-decoration: none; }
+.mail[hidden], .unset[hidden] { display: none; }
+.unset { display: block; margin-top: 14px; padding: 16px 20px; border-radius: 20px; background: var(--field); color: var(--ink); }
+.foot { display: flex; gap: 22px; margin-top: 64px; padding-block: 20px calc(28px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); font-size: 15px; }
+.foot a { color: var(--ink-2); text-decoration: none; }
